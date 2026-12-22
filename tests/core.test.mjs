@@ -84,3 +84,27 @@ test("at least two groups must have repeats, as the paper requires", () => {
   assert.throws(() => c.computeOneRaw(c.parseOneRaw("A 1 2\nB 3\nC 4")), /At least 2 groups/);
   assert.doesNotThrow(() => c.computeOneRaw(c.parseOneRaw("A 1 2\nB 3 5\nC 4")));
 });
+
+test("a typo on the first line is an error, never a dropped group", () => {
+  assert.throws(() => c.parseOneRaw("BatchA 12.1 11.8x 12.4\nBatchB 15.2 14.8\nBatchC 13 12.7"), /Line 1/);
+  assert.throws(() => c.parseTwoRaw("P1 Al 10.2x\nP1 Al 10.6\nP1 Bo 12.1\nP2 Al 13.2\nP2 Bo 15"), /Line 1/);
+});
+
+test("a heading without numbers is skipped, and the page says so", () => {
+  const g = c.parseOneRaw("group value\nA 1\nA 2\nB 3\nB 5");
+  assert.equal(g.length, 2);
+  assert.match(g.note, /skipped the first line/);
+});
+
+test("decimal commas are refused rather than split", () => {
+  assert.throws(() => c.parseOneRaw("Lot1 10,5 11,2\nLot2 12,1 12,4"), /10\.5 for one number/);
+  assert.throws(() => c.parseOneRaw("Lot1;10,5;11,2\nLot2;12,1;12,4"), /one number or two/);
+  assert.throws(() => c.parseTwoRaw("P1 Al 10,2\nP1 Bo 12,1"), /one number or two/);
+  assert.equal(c.parseOneRaw("A,10,11,9\nB,12,13,14")[0].values.length, 3);
+  assert.equal(c.parseOneRaw("A, 10, 11, 9\nB, 12, 13, 14")[0].values.length, 3);
+});
+
+test("numeric columns: the page says how it read them", () => {
+  assert.match(c.parseOneRaw("10.1 12.0\n10.1 12.4\n10.3 12.2\n9.9 12.1").note, /first column as group names/);
+  assert.match(c.parseOneRaw("10.1 12.0\n10.2 12.4\n10.3 12.2").note, /each column as one group/);
+});

@@ -1326,6 +1326,18 @@ html{background:var(--tk-bg)}</style><script>(() => {
       .help-box strong {
         color: var(--ds-text);
       }
+      .stale-note {
+        background: #fff4ce;
+        color: #4a3500;
+        border-left: 4px solid #b98900;
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin: 0 0 14px;
+      }
+      .read-note {
+        margin: 8px 0;
+        font-weight: 600;
+      }
       .help-box .mini-ex {
         font-family: var(--ds-mono);
         font-size: 13px;
@@ -2142,6 +2154,7 @@ html{background:var(--tk-bg)}</style><script>(() => {
       <section class="tile-white" id="resultsSection" hidden>
         <h2>Your answer, in plain words first</h2>
         <p class="sub" id="resultSubtitle"></p>
+        <p class="stale-note" id="staleNote" role="status" hidden>You have changed something since this answer was worked out. Tap Run again to update it.</p>
         <p class="read-first eli5-only">↓ Read this first — the tables below are the evidence</p>
         <div id="plainInterp"></div>
         <div id="problemBox"></div>
@@ -2625,7 +2638,18 @@ html{background:var(--tk-bg)}</style><script>(() => {
           scenarioOne: $("scenarioOneBtn"),
           scenarioTwo: $("scenarioTwoBtn")
         };
+        /* everything that can change an answer; wording choices are left out */
+        let ranWith = null;
+        function inputSignature() {
+          const st = collectState();
+          delete st.simpleMode;
+          return JSON.stringify(st);
+        }
+        function refreshStale() {
+          $("staleNote").hidden = ranWith === null || ranWith === inputSignature();
+        }
         function applySettingsUI() {
+          refreshStale();
           document.querySelectorAll(".level-btn").forEach(function(b) {
             const on = Number(b.getAttribute("data-level")) === appLevel;
             b.classList.toggle("on", on);
@@ -2678,6 +2702,21 @@ html{background:var(--tk-bg)}</style><script>(() => {
           return line.trim().split(/[\s,;]+/).filter(Boolean);
         }
 
+        /* a heading may be skipped only when it holds no digits: "10.2x" is a typo, not a heading */
+        function isHeader(toks, i) {
+          return i === 0 && !/\d/.test(toks.join(""));
+        }
+        /* "10,5 11,2" could be two numbers or four: never guess */
+        function rejectDecimalCommas(lines) {
+          lines.forEach(function(line) {
+            const parts = line.split(/[\s;]+/).filter(Boolean);
+            const odd = parts.length > 1 && parts.find(function(t) {
+              return /^[-+]?\d+,\d+$/.test(t);
+            });
+            if (odd) throw new Error("“" + odd + "” could be one number or two. Write " + odd.replace(",", ".") + " for one number, or " + odd.replace(",", " ") + " for two.");
+          });
+        }
+
         /* one-way parsing */
         function parseOneRaw(text) {
           const lines = splitLines(text).map(function(l) {
@@ -2686,6 +2725,8 @@ html{background:var(--tk-bg)}</style><script>(() => {
             return l !== "" && l.charAt(0) !== "#";
           });
           if (lines.length === 0) throw new Error("No data yet — paste your measurements above. Example: one line per group, group name first, then numbers. Or tap “Show me an example”.");
+          rejectDecimalCommas(lines);
+          let note = "";
           const tokLines = lines.map(tokenize);
           const groups = [];
           const byLabel = new Map();
@@ -2712,7 +2753,7 @@ html{background:var(--tk-bg)}</style><script>(() => {
                 const lab = t[0];
                 for (let j = 1; j < t.length; j++) addVal(lab, Number(t[j]));
               }
-              else if (i === 0) { }
+              else if (isHeader(t, i)) note = "I skipped the first line as a heading: “" + lines[0] + "”.";
               else throw new Error("Line " + (i + 1) + " doesn’t look right. Each line should be: group name (one word, no spaces), then its numbers. Example: BatchA 10 11 9");
             });
           } else if (allNumeric) {
@@ -2721,10 +2762,12 @@ html{background:var(--tk-bg)}</style><script>(() => {
               return t.length === 2;
             }) && tokLines.length >= 4 && distinctFirst.size < tokLines.length;
             if (twoColCat) {
+              note = "I read the first column as group names and the second as measurements. If each column is a group instead, write one line per group with its name first.";
               tokLines.forEach(function(t) {
                 addVal(t[0], Number(t[1]));
               });
             } else {
+              note = "I read each column as one group.";
               const ncol = tokLines[0].length;
               if (ncol < 2) throw new Error("That looks like one long list, not groups. We need at least 2 groups to compare. Put a one-word group name at the start of each line, like “BatchA 10 11 9”.");
               tokLines.forEach(function(t, i) {
@@ -2745,6 +2788,7 @@ html{background:var(--tk-bg)}</style><script>(() => {
             return g.values.length > 0;
           });
           if (gs.length < 2) throw new Error("We found fewer than 2 groups. You need at least 2 groups to compare — add another line with a different group name.");
+          gs.note = note;
           return gs;
         }
         function computeOneRaw(groups) {
@@ -2783,6 +2827,7 @@ html{background:var(--tk-bg)}</style><script>(() => {
           return {
             design: "oneway",
             source: "raw",
+            note: groups.note || "",
             groups: enriched,
             B: B,
             Wc: Wc,
@@ -2834,6 +2879,14 @@ html{background:var(--tk-bg)}</style><script>(() => {
         }
 
         /* core:start */
+        /* classical moment estimates; the only place they are computed for two-way data */
+        function addTwoMoments(p) {
+          p.momentAB = (p.MSAB - p.MSW) / p.Wrep;
+          p.momentA = (p.MSA - p.MSAB) / (p.B * p.Wrep);
+          p.momentB = (p.MSB - p.MSAB) / (p.A * p.Wrep);
+          return p;
+        }
+
         /* two-way parsing */
         function parseTwoRaw(text) {
           const lines = splitLines(text).map(function(l) {
@@ -2842,6 +2895,8 @@ html{background:var(--tk-bg)}</style><script>(() => {
             return l !== "" && l.charAt(0) !== "#";
           });
           if (lines.length === 0) throw new Error("No data yet — paste measurements above, one per line: first factor, second factor, number. Or tap “Show me an example”.");
+          rejectDecimalCommas(lines);
+          let note = "";
           const tokLines = lines.map(tokenize);
           const cells = new Map();
           const Alevels = [], Blevels = [];
@@ -2861,7 +2916,7 @@ html{background:var(--tk-bg)}</style><script>(() => {
                 seenB.add(b);
                 Blevels.push(b);
               }
-            } else if (i === 0) { }
+            } else if (isHeader(t, i)) note = "I skipped the first line as a heading: “" + lines[0] + "”.";
             else throw new Error("Line " + (i + 1) + " doesn’t look right. Each line should be: first thing, second thing, number — e.g. Part1 Alice 10.2");
           });
           const A = Alevels.length, B = Blevels.length;
@@ -2926,9 +2981,10 @@ html{background:var(--tk-bg)}</style><script>(() => {
           [ ["first factor", SSA], ["second factor", SSB], ["combination", SSAB], ["repeats", SSW] ].forEach(function(p) {
             if (!(p[1] > 0)) throw new Error("The " + p[0] + " wiggle is exactly zero, which breaks the maths. Check the data — averages may have been copied wrongly.");
           });
-          return {
+          return addTwoMoments({
             design: "twoway",
             source: "raw",
+            note: note,
             AName: "First factor",
             BName: "Second factor",
             Alevels: Alevels,
@@ -2951,12 +3007,12 @@ html{background:var(--tk-bg)}</style><script>(() => {
             dfW: A * B * (Wrep - 1),
             grandMean: grand,
             N: total
-          };
+          });
         }
         function twoFromSummary(o) {
           const AName = o.AName, BName = o.BName, A = o.A, B = o.B, W = o.W;
           const MSA = o.MSA, MSB = o.MSB, MSAB = o.MSAB, MSW = o.MSW, mean = o.mean;
-          return {
+          return addTwoMoments({
             design: "twoway",
             source: "summary",
             AName: AName,
@@ -2981,7 +3037,7 @@ html{background:var(--tk-bg)}</style><script>(() => {
             dfW: A * B * (W - 1),
             grandMean: mean,
             N: A * B * W
-          };
+          });
         }
         /* core:end */
         function parseTwo() {
@@ -2995,6 +3051,13 @@ html{background:var(--tk-bg)}</style><script>(() => {
             if (!(p[1] > 0)) throw new Error(p[0] + " must be bigger than zero. Check that number.");
           });
           return twoFromSummary({ AName: AName, BName: BName, A: A, B: B, W: W, MSA: MSA, MSB: MSB, MSAB: MSAB, MSW: MSW, mean: mean });
+        }
+
+        /* plain text of trusted markup; a template never runs what it holds */
+        function textOf(html) {
+          const t = document.createElement("template");
+          t.innerHTML = html;
+          return t.content.textContent;
         }
 
         /* checklist helper */
@@ -3013,6 +3076,7 @@ html{background:var(--tk-bg)}</style><script>(() => {
           return Math.sqrt(ss / (g.values.length - 1));
         }
         function updatePreview() {
+          refreshStale();
           try {
             if (mode === "oneway") {
               const p = parseOne();
@@ -3036,6 +3100,7 @@ html{background:var(--tk-bg)}</style><script>(() => {
               ];
               let h = "<b>In plain words:</b> I read your data as <b>" + p.B + " groups</b>, " + fmtInt(p.Wplus) + " measurements in total, overall average " + fmt(p.grandMean) + ".";
               h += checklistHTML(checks);
+              if (p.note) h += "<p class=\"read-note\">" + esc(p.note) + "</p>";
               h += "<br><span class='tech-only'>Parsed: " + p.B + " groups · " + (p.balanced ? ("balanced, W = " + p.Wc) : ("unbalanced")) + " · df between " + p.dfB + ", within " + p.dfW + " · MS(B) = " + fmt(p.MB) + " · MS(W(B)) = " + fmt(p.MW) + "</span>";
               h += "<br>Moment estimate (old-fashioned, σ̂²<sub>B</sub>) = " + (p.momentB < 0 ? fmtMom(p.momentB) + " — negative, see checklist" : fmt(p.momentB));
               if (p.groups) {
@@ -3050,11 +3115,11 @@ html{background:var(--tk-bg)}</style><script>(() => {
               els.preview.innerHTML = h;
             } else {
               const p = parseTwo();
-              const mA = (p.MSA - p.MSAB) / (p.B * p.Wrep), mB = (p.MSB - p.MSAB) / (p.A * p.Wrep), mAB = (p.MSAB - p.MSW) / p.Wrep;
+              const mA = p.momentA, mB = p.momentB, mAB = p.momentAB;
               const checks = [
                 {
                   ok: true,
-                  t: esc(p.AName) + ": " + p.A + " levels · " + esc(p.BName) + ": " + p.B + " levels."
+                  t: p.AName + ": " + p.A + " levels · " + p.BName + ": " + p.B + " levels."
                 },
                 {
                   ok: true,
@@ -3067,6 +3132,7 @@ html{background:var(--tk-bg)}</style><script>(() => {
               ];
               let h = "<b>In plain words:</b> I read your data as <b>" + esc(p.AName) + "</b> (" + p.A + " levels) × <b>" + esc(p.BName) + "</b> (" + p.B + " levels), " + p.Wrep + " repeats for every combination, overall average " + fmt(p.grandMean) + ".";
               h += checklistHTML(checks);
+              if (p.note) h += "<p class=\"read-note\">" + esc(p.note) + "</p>";
               h += "<br><span class='tech-only'>MS(A) = " + fmt(p.MSA) + " · MS(B) = " + fmt(p.MSB) + " · MS(AB) = " + fmt(p.MSAB) + " · MS(W) = " + fmt(p.MSW) + "</span>";
               h += "<br>Old-fashioned estimates: first factor " + fmtMom(mA) + " · second factor " + fmtMom(mB) + " · combination " + fmtMom(mAB);
               if (p.cellsList && p.A <= 10 && p.B <= 10) {
@@ -3545,7 +3611,7 @@ html{background:var(--tk-bg)}</style><script>(() => {
           return h;
         }
         function anovaTwoHTML(p) {
-          const mW = p.MSW, mAB = (p.MSAB - p.MSW) / p.Wrep, mA = (p.MSA - p.MSAB) / (p.B * p.Wrep), mB = (p.MSB - p.MSAB) / (p.A * p.Wrep);
+          const mW = p.MSW, mA = p.momentA, mB = p.momentB, mAB = p.momentAB;
           const neg = function(v) {
             return v < 0 ? ' class="num neg"' : ' class="num"';
           };
@@ -3560,7 +3626,7 @@ html{background:var(--tk-bg)}</style><script>(() => {
         function plainInterpretation(p, statsByKey, ri, gauge) {
           let bullets = [], sentence = "";
           try {
-            if (mode === "oneway") {
+            if (p.design === "oneway") {
               const icc = statsByKey.icc.median, sB = statsByKey.sigmaB, sW = statsByKey.sigmaW;
               if (icc > 0.6) {
                 sentence = "In one sentence: <b>groups really do differ</b> — most of the wiggle is between groups (" + fmtPct(icc) + "), not messy repeats.";
@@ -3615,15 +3681,13 @@ html{background:var(--tk-bg)}</style><script>(() => {
             h += "<li>" + b + "</li>";
           });
           h += "</ul><p><span class='eli5-only'>You don’t need anything below this box to understand the headline. Tables below are the receipts.</span></p></div>";
-          lastPlain = "WHAT THIS MEANS (plain words): " + sentence.replace(/<[^>]+>/g, "") + " " + bullets.map(function(b) {
-            return b.replace(/<[^>]+>/g, "");
-          }).join(" ");
+          lastPlain = "WHAT THIS MEANS (plain words): " + textOf(sentence) + " " + bullets.map(textOf).join(" ");
           return h;
         }
         function renderKeyAndShare(p, statsByKey) {
           const colors = ["#0071e3", "#1d1d1f", "#8e8e93", "#c7c7cc", "#2997ff"];
           let comps = [];
-          if (mode === "oneway") {
+          if (p.design === "oneway") {
             const icc = statsByKey.icc, sB = statsByKey.sigmaB, sW = statsByKey.sigmaW;
             if (!icc || !sB || !sW) return;
             comps = [
@@ -3685,7 +3749,7 @@ html{background:var(--tk-bg)}</style><script>(() => {
             if (c.shareNorm < smallest.shareNorm) smallest = c;
           });
           const totalSt = statsByKey.total, withinSt = statsByKey.sigmaW;
-          const withinComp = mode === "oneway" ? comps[1] : comps[3];
+          const withinComp = p.design === "oneway" ? comps[1] : comps[3];
           let kh = '<div class="key-grid">';
           kh += '<div class="key-tile"><span class="k-label">Total wiggle</span><span class="k-value">' + fmt(totalSt.median) + '</span><span class="k-sub">best answer (middle)</span></div>';
           kh += '<div class="key-tile"><span class="k-label">Biggest piece</span><span class="k-value">' + esc(largest.label) + '</span><span class="k-sub">' + fmtPct(largest.shareNorm) + ' of the total</span></div>';
@@ -3711,7 +3775,7 @@ html{background:var(--tk-bg)}</style><script>(() => {
             statsByKey[d.key] = computeStats(d.store, level);
           });
           let ri = null;
-          if (mode === "oneway") {
+          if (p.design === "oneway") {
             ri = ratioInfo(p, 1 - level);
             els.anovaWrap.innerHTML = anovaOneHTML(p, ri, levelPct);
           } else {
@@ -3748,7 +3812,7 @@ html{background:var(--tk-bg)}</style><script>(() => {
           const gaugeDefs = defs.filter(function(d) {
             return d.group === "gauge" && (!d.needsTol || tol);
           });
-          if (mode === "twoway" && gauge && gaugeDefs.length) {
+          if (p.design === "twoway" && gauge && gaugeDefs.length) {
             els.gaugeResultsWrap.hidden = false;
             els.gaugeDpeWrap.innerHTML = dpeTableHTML(gaugeDefs, statsByKey, levelPct);
           } else {
@@ -3756,7 +3820,7 @@ html{background:var(--tk-bg)}</style><script>(() => {
             els.gaugeDpeWrap.innerHTML = "";
           }
           const issues = [];
-          if (mode === "oneway") {
+          if (p.design === "oneway") {
             if (p.momentB < 0) issues.push("The old-fashioned estimate of between-group wiggle is negative (" + fmt(p.momentB) + ") — impossible. Ignore that one number; use the best answers above.");
             if (ri.empty) issues.push("The old-fashioned " + levelPct + "% interval for the comparison (λ²) is <b>empty</b> — it excludes every possible value. Another old-method flaw; this app’s range is sensible.");
             else {
@@ -3764,9 +3828,9 @@ html{background:var(--tk-bg)}</style><script>(() => {
               if (ri.point < ri.classicalLo - 1e-12 || ri.point > ri.classicalHi + 1e-12) issues.push("The old-fashioned single answer for λ² (" + fmt(ri.point) + ") falls outside its own interval — a sign the old method is struggling here.");
             }
           } else {
-            const mAB = (p.MSAB - p.MSW) / p.Wrep, mA = (p.MSA - p.MSAB) / (p.B * p.Wrep), mB = (p.MSB - p.MSAB) / (p.A * p.Wrep);
-            if (mA < 0) issues.push("Old-fashioned estimate for " + p.AName + " is negative (" + fmt(mA) + ").");
-            if (mB < 0) issues.push("Old-fashioned estimate for " + p.BName + " is negative (" + fmt(mB) + ").");
+            const mA = p.momentA, mB = p.momentB, mAB = p.momentAB;
+            if (mA < 0) issues.push("Old-fashioned estimate for " + esc(p.AName) + " is negative (" + fmt(mA) + ").");
+            if (mB < 0) issues.push("Old-fashioned estimate for " + esc(p.BName) + " is negative (" + fmt(mB) + ").");
             if (mAB < 0) issues.push("Old-fashioned estimate for the combination is negative (" + fmt(mAB) + ").");
           }
           let pb = "";
@@ -3776,21 +3840,21 @@ html{background:var(--tk-bg)}</style><script>(() => {
               pb += "<li>" + s + "</li>";
             });
             pb += "</ul>";
-            if (mode === "oneway") {
+            if (p.design === "oneway") {
               pb += '<p>Why ours works: we only imagine answers that are allowed (wiggle can’t be negative), so every imagined answer is sensible.</p>';
               const ciLine = ri.empty ? "∅  (empty)" : ("[" + fmt(ri.classicalLo) + ", " + fmt(ri.classicalHi) + "]");
               pb += '<div class="compare">old-fashioned ' + levelPct + '% interval for λ²:  ' + ciLine + NL + 'this app ' + levelPct + '% range for λ²:  [' + fmt(ri.meLo) + ", " + fmt(ri.meHi) + "]</div>";
             }
             pb += "</div>";
           } else {
-            pb = '<div class="problem-box good"><h3>No broken old-fashioned interval here — good</h3><p>All old-fashioned estimates are sensible' + (mode === "oneway" ? ' and the old interval isn’t chopped or empty' : '') + ". When pieces are clearly away from zero, old and new ranges usually agree closely — reassuring. Ours is still the one that stays sensible near zero.</p>";
-            if (mode === "oneway") {
+            pb = '<div class="problem-box good"><h3>No broken old-fashioned interval here — good</h3><p>All old-fashioned estimates are sensible' + (p.design === "oneway" ? ' and the old interval isn’t chopped or empty' : '') + ". When pieces are clearly away from zero, old and new ranges usually agree closely — reassuring. Ours is still the one that stays sensible near zero.</p>";
+            if (p.design === "oneway") {
               pb += '<div class="compare">old-fashioned ' + levelPct + '% interval for λ²:  [' + fmt(ri.classicalLo) + ", " + fmt(ri.classicalHi) + "]" + NL + 'this app ' + levelPct + '% range for λ²:  [' + fmt(ri.meLo) + ", " + fmt(ri.meHi) + "]</div>";
             }
             pb += "</div>";
           }
           els.problemBox.innerHTML = pb;
-          const designLabel = mode === "oneway"
+          const designLabel = p.design === "oneway"
           ? ("Groups only (" + (p.balanced ? "even group sizes" : "unequal group sizes") + ") — " + p.B + " groups, " + fmtInt(p.Wplus) + " measurements")
           : (p.AName + " (" + p.A + ") × " + p.BName + " (" + p.B + "), " + p.Wrep + " repeats per combination — " + fmtInt(p.N) + " measurements");
           els.resultSub.textContent = designLabel + " · " + fmtInt(N) + " imagined re-runs · " + levelPct + "% ranges (how unsure) · repeat key " + seed + " · " + seconds.toFixed(1) + " s";
@@ -3822,7 +3886,7 @@ html{background:var(--tk-bg)}</style><script>(() => {
           L.push("Design: " + designLabel);
           L.push("Imagined re-runs: " + fmtInt(N) + ", repeat key " + seed + ", " + levelPct + "% ranges");
           L.push("");
-          if (mode === "oneway") {
+          if (p.design === "oneway") {
             L.push("Evidence: MS(B) = " + fmt(p.MB) + " (df " + p.dfB + "), MS(W(B)) = " + fmt(p.MW) + " (df " + p.dfW + "), overall average = " + fmt(p.grandMean));
             L.push("Old-fashioned estimates: inside-group wiggle = " + fmt(p.MW) + ", between-group wiggle = " + fmt(p.momentB) + (p.momentB < 0 ? " (NEGATIVE - old method flaw, ignore)" : ""));
             if (ri) {
@@ -3834,13 +3898,13 @@ html{background:var(--tk-bg)}</style><script>(() => {
             }
           } else {
             L.push("Evidence: MS(A) = " + fmt(p.MSA) + " (df " + p.dfA + "), MS(B) = " + fmt(p.MSB) + " (df " + p.dfB + "), MS(AB) = " + fmt(p.MSAB) + " (df " + p.dfAB + "), MS(W(AB)) = " + fmt(p.MSW) + " (df " + p.dfW + "), overall average = " + fmt(p.grandMean));
-            L.push("Old-fashioned estimates: A = " + fmt((p.MSA - p.MSAB) / (p.B * p.Wrep)) + ", B = " + fmt((p.MSB - p.MSAB) / (p.A * p.Wrep)) + ", combination = " + fmt((p.MSAB - p.MSW) / p.Wrep) + ", repeats = " + fmt(p.MSW));
+            L.push("Old-fashioned estimates: A = " + fmt(p.momentA) + ", B = " + fmt(p.momentB) + ", combination = " + fmt(p.momentAB) + ", repeats = " + fmt(p.MSW));
           }
           L.push("");
           L.push("Best answers (middle/median) and " + levelPct + "% ranges (how unsure):");
           defs.forEach(function(d) {
             if (d.needsTol && !tol) return;
-            if (d.group === "gauge" && !(mode === "twoway" && gauge)) return;
+            if (d.group === "gauge" && !(p.design === "twoway" && gauge)) return;
             const st = statsByKey[d.key];
             if (!st) return;
             L.push("  " + d.label + ": best " + fmt(st.median) + ", range [" + fmt(st.meLo) + ", " + fmt(st.meHi) + "], shortest [" + fmt(st.hpdLo) + ", " + fmt(st.hpdHi) + "]");
@@ -3878,6 +3942,7 @@ html{background:var(--tk-bg)}</style><script>(() => {
           }
           const level = appLevel / 100;
           const N = appDraws;
+          const signature = inputSignature();
           let seed = parseInt($("seedInput").value, 10);
           if (!isFinite(seed)) seed = 20261221;
           setSeed(seed);
@@ -3912,6 +3977,8 @@ html{background:var(--tk-bg)}</style><script>(() => {
             els.progressWrap.hidden = true;
             try {
               renderResults(p, defs, level, N, seed, seconds, tol, gauge);
+              ranWith = signature;
+              refreshStale();
             }
             catch (e) {
               reportError(e, "rendering results");
@@ -4394,6 +4461,7 @@ html{background:var(--tk-bg)}</style><script>(() => {
           if (sb) sb.addEventListener("input", function() {
             const a = $("seedInput");
             if (a) a.value = sb.value;
+            refreshStale();
             saveSoon();
           });
         })();
