@@ -1,0 +1,16 @@
+{
+  "source": "Plante & Plante (2026), Canadian Journal of Statistics 54(2), e70051",
+  "note": "Each expected row is [median, lower, upper, relative tolerance]. null means not compared. Table 3 prints a median of 6.65 for factor B; both programs give 5.65.",
+  "cases": [
+    {"name": "Table 2, dyestuff", "design": "oneway", "input": {"B": 6, "W": 5, "MB": 11271.5, "MW": 2451.25, "mean": 1527.5},
+     "ratio": [0.1034, 5.585, 0.001], "classical": [0.09151, 5.57362, 0.0001],
+     "expect": {"lambda": [0.829, 0.1022, 5.57, 0.03]}},
+    {"name": "Table 2, generated data", "design": "oneway", "input": {"B": 6, "W": 5, "MB": 8.3363, "MW": 14.9459, "mean": 5.6656},
+     "ratio": [0.00336, 1.0552, 0.002], "classical": [0, 0.50034, 0.0001],
+     "expect": {"lambda": [0.0977, 0.00318, 1.005, 0.05]}},
+    {"name": "Table 3, muzzle velocity", "design": "twoway", "input": {"A": 4, "B": 4, "W": 2, "MSA": 223, "MSB": 30.71, "MSAB": 28.63, "MSW": 32.25, "mean": 0},
+     "expect": {"sigmaA": [29.2, 2.54, 388, 0.05], "sigmaB": [null, 0.16, 107, 0.06], "sigmaAB": [6.83, 0.26, 46.3, 0.04], "sigmaW": [33.6, 17.9, 74.7, 0.02]}},
+    {"name": "Table 5, starter motors", "design": "twoway", "input": {"A": 10, "B": 3, "W": 3, "MSA": 437.328, "MSB": 19.633, "MSAB": 2.695, "MSW": 0.51111, "mean": 35.8},
+     "expect": {"mu": [35.8005, 30.35, 41.25, 0.01], "sigmaA": [52.07, 22.66, 161.5, 0.03], "sigmaB": [0.851, 0.0796, 25.8, 0.06], "sigmaAB": [0.7573, 0.3305, 1.791, 0.02], "sigmaW": [0.5168, 0.3681, 0.7575, 0.02], "total": [56.36, 25.46, 178.5, 0.05], "gammaM": [2.2788, 1.1862, 27.1, 0.05], "rhoP": [0.95562, 0.637, 0.98834, 0.02], "gammaR": [21.53, 1.76, 84.8, 0.05]}}
+  ]
+}

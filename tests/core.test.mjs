@@ -1,6 +1,7 @@
 // Checks the shipped maths against Plante & Plante (2026) and SciPy 1.18.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { loadCore, simulate } from "./load-core.mjs";
 
 const c = loadCore();
@@ -30,42 +31,20 @@ test("chi-square quantiles, including the far lower tail", () => {
     near(c.chi2QuantileFast(p, k), want, 1e-6, `chi2(${p}, ${k})`);
 });
 
-test("Table 2: classical and CMAUCI intervals for the variance ratio", () => {
-  const dye = c.ratioInfo(DYE, 0.05), gen = c.ratioInfo(GEN, 0.05);
-  near(dye.classicalLo, 0.09151, 1e-4); near(dye.classicalHi, 5.57362, 1e-4);
-  near(dye.meLo, 0.1034, 1e-3); near(dye.meHi, 5.585, 1e-3);
-  assert.equal(dye.truncated, false);
-  assert.equal(gen.classicalLo, 0); near(gen.classicalHi, 0.50034, 1e-4);
-  near(gen.meLo, 0.00336, 2e-3); near(gen.meHi, 1.0552, 1e-3);
-  assert.equal(gen.truncated, true);
-});
-
-test("Table 2: simulated ratio (2SME)", () => {
-  row(simulate(c, DYE).lambda, [0.829, 0.1022, 5.57], 0.03, "dyestuff");
-  row(simulate(c, GEN).lambda, [0.0977, 0.00318, 1.005], 0.05, "generated");
-});
-
-test("Table 3: muzzle velocity", () => {
-  const s = simulate(c, MUZZLE);
-  row(s.sigmaA, [29.2, 2.54, 388], 0.05, "A");
-  // The paper prints a median of 6.65 for B; both limits agree with ours but we get 5.65.
-  row(s.sigmaB, [null, 0.16, 107], 0.06, "B");
-  row(s.sigmaAB, [6.83, 0.26, 46.3], 0.04, "AB");
-  row(s.sigmaW, [33.6, 17.9, 74.7], 0.02, "W");
-});
-
-test("Table 5: starter motors", () => {
-  const s = simulate(c, MOTOR);
-  row(s.mu, [35.8005, 30.35, 41.25], 0.01, "mean");
-  row(s.sigmaA, [52.07, 22.66, 161.5], 0.03, "process");
-  row(s.sigmaB, [0.851, 0.0796, 25.8], 0.06, "operator");
-  row(s.sigmaAB, [0.7573, 0.3305, 1.791], 0.02, "interaction");
-  row(s.sigmaW, [0.5168, 0.3681, 0.7575], 0.02, "repeats");
-  row(s.total, [56.36, 25.46, 178.5], 0.05, "total");
-  row(s.gammaM, [2.2788, 1.1862, 27.1], 0.05, "measurement");
-  row(s.rhoP, [0.95562, 0.637, 0.98834], 0.02, "process share");
-  row(s.gammaR, [21.53, 1.76, 84.8], 0.05, "process / measurement");
-});
+// The same file tests the Python package, so the two cannot drift apart.
+for (const k of JSON.parse(readFileSync(new URL("./paper.json", import.meta.url), "utf8")).cases) {
+  test(k.name, () => {
+    const i = k.input, p = k.design === "oneway" ? c.oneFromSummary(i.B, i.W, i.MB, i.MW, i.mean) : c.twoFromSummary(i);
+    if (k.ratio) {
+      const r = c.ratioInfo(p, 0.05);
+      near(r.meLo, k.ratio[0], k.ratio[2], "direct lower"); near(r.meHi, k.ratio[1], k.ratio[2], "direct upper");
+      near(r.classicalLo, k.classical[0], k.classical[2], "classical lower"); near(r.classicalHi, k.classical[1], k.classical[2], "classical upper");
+      assert.equal(r.truncated, k.classical[0] === 0);
+    }
+    const s = simulate(c, p);
+    for (const [key, [median, lo, hi, rel]] of Object.entries(k.expect)) row(s[key], [median, lo, hi], rel, key);
+  });
+}
 
 test("unequal groups: Propositions 4 and 5 against SciPy", () => {
   const p = c.computeOneRaw(c.parseOneRaw(UNEVEN));

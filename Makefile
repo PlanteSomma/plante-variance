@@ -42,6 +42,12 @@ CONTAINER := $(PROJECT)-$(BRANCH)
 test:
 	node --test tests/
 
+test_python:
+	cd python && uv run --extra dev pytest -q
+
+build_python:
+	cd python && rm -rf dist && uv build && uvx twine check dist/*
+
 run:
 	@echo "Open http://127.0.0.1:8123/index.html"
 	python3 -m http.server 8123 --bind 127.0.0.1
@@ -105,4 +111,4 @@ things_clean:
 .PHONY: help show_vars verify require_gitflow_next \
 	minor_release patch_release major_release hotfix \
 	release_finish hotfix_finish things_clean \
-	test run
+	test test_python build_python run

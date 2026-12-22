@@ -4,6 +4,8 @@
 !/.gitignore
 !/.gitattributes
 !/.editorconfig
+!/.github/
+!/.github/**
 # .env.example at any depth (no leading slash). Keep this note on its OWN line —
 # gitignore has no inline comments; a trailing comment becomes part of the pattern.
 !.*.example
@@ -16,9 +18,13 @@
 node_modules/
 /dist/
 /build/
+/python/dist/
+*.egg-info/
+__pycache__/
 *.log
 *.tgz
 
 # Project-specific runtime data (never commit)
 # The publisher's PDF is not ours to redistribute here
 *.pdf
+/python/uv.lock
