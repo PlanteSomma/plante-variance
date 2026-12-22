@@ -58,10 +58,11 @@
 
       .cards { display: grid; gap: 10px; margin: 12px 0; }
       .choice { display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: center; text-align: left;
-        background: var(--raised); border: 2px solid var(--line); border-radius: 18px; padding: 12px; }
+        background: var(--raised); border: 2px solid var(--line); border-radius: 18px; padding: 14px; }
       .choice[aria-pressed="true"] { border-color: var(--blue); }
-      .choice strong, .choice span { display: block; }
-      .choice span span { color: var(--soft); font-size: 14px; }
+      .words > * { display: block; color: var(--soft); font-size: 15px; line-height: 1.4; }
+      .words strong { color: var(--text); font-size: 17px; line-height: 1.25; margin-bottom: 6px; }
+      .words em { font-style: normal; font-size: 13px; margin-top: 8px; }
       .art { fill: var(--soft); } .art .a { fill: var(--blue); } .art .line { stroke: var(--line); stroke-width: 2; fill: none; }
 
       .fields { display: grid; gap: 12px; margin: 12px 0; }
@@ -160,11 +161,11 @@
         <div class="cards">
           <button type="button" class="choice" id="modeOnewayBtn">
             <svg viewBox="0 0 120 70" class="art" aria-hidden="true"><rect class="line" x="3" y="6" width="34" height="58" rx="8"/><rect class="line" x="43" y="6" width="34" height="58" rx="8"/><rect class="line" x="83" y="6" width="34" height="58" rx="8"/><g class="a"><circle cx="20" cy="19" r="6"/><circle cx="20" cy="35" r="6"/><circle cx="20" cy="51" r="6"/></g><circle cx="60" cy="19" r="6"/><circle cx="60" cy="35" r="6"/><circle cx="60" cy="51" r="6"/><g class="a"><circle cx="100" cy="19" r="6"/><circle cx="100" cy="35" r="6"/><circle cx="100" cy="51" r="6"/></g></svg>
-            <span><strong>Things in groups</strong><span>Cookies from different batches. Tests on different days.</span><span class="tech-only">One-way random effects, equal or unequal sizes</span></span>
+            <span class="words"><strong>Things in groups</strong><span>Cookies, batch by batch</span><span>Tests, day by day</span><em class="tech-only">One-way random effects, equal or unequal sizes</em></span>
           </button>
           <button type="button" class="choice" id="modeTwowayBtn">
             <svg viewBox="0 0 120 70" class="art" aria-hidden="true"><circle class="a" cx="60" cy="35" r="12"/><circle cx="16" cy="22" r="8"/><path d="M4 50a12 12 0 0 1 24 0z"/><circle cx="104" cy="22" r="8"/><path d="M92 50a12 12 0 0 1 24 0z"/><path class="line" d="M30 35h14M76 35h14"/></svg>
-            <span><strong>The same things, measured by different people</strong><span>Two people weigh the same cookies. Or two machines do.</span><span class="tech-only">Two-way crossed random effects, balanced</span></span>
+            <span class="words"><strong>Same things, different people</strong><span>Two people, same cookies</span><span>Two machines, same parts</span><em class="tech-only">Two-way crossed random effects, balanced</em></span>
           </button>
         </div>
         <div class="row simple-only">
