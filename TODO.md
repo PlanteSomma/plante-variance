@@ -5,19 +5,10 @@
 
 ## In Progress
 
-- [ ] **Match the paper**: correct results first
-  - [ ] Tests from the paper's Tables 2, 3 and 5
-  - [ ] Fix `fCDF`, the chi-square fallback and the replication rule
-  - [ ] Stop silent wrong answers in parsing and rendering
-  - [ ] Correct labels and warnings
-  - [ ] Remove the unused toolkit, duplicate maths and layered CSS
-
-## TODO
-
-- [ ] **Clearer for everyone**: guided simple mode, compact technical mode
-  - [ ] One step per screen, with a dot picture of the data
-  - [ ] One sentence, one bar, one next step
-  - [ ] Say "too early to tell" when the range allows either answer
+- [ ] **Clearer for everyone**: people try the new page
+  - [x] One step per screen, with a dot picture of the data
+  - [x] One sentence, one bar, one next step
+  - [x] Say "too early to tell" when the range allows either answer
   - [ ] Izzy reviews the wording
   - [ ] Two people without statistics training try it unaided
 
@@ -33,6 +24,13 @@
 
 ## Bugs
 
-_None known beyond the items In Progress._
+_None known._
 
 ## Done
+
+- [x] **Match the paper**: correct results first
+  - [x] Tests from the paper's Tables 2, 3 and 5
+  - [x] Fix `fCDF`, the chi-square fallback and the replication rule
+  - [x] Stop silent wrong answers in parsing and rendering
+  - [x] Correct labels and warnings
+  - [x] Remove the unused toolkit, duplicate maths and layered CSS
