@@ -180,7 +180,7 @@
         <h2 tabindex="-1">Add your numbers</h2>
         <div id="oneRawPanel">
           <p>One line per group: its name, then its numbers. Groups can be different sizes. You can paste from a spreadsheet.</p>
-          <span class="small soft">Example</span>
+          <span class="small soft">How to write it</span>
           <pre class="sample">Monday 10.1 9.8 10.4
 Tuesday 12.2 11.9 12.5
 Friday 10.8 10.5</pre>
@@ -204,7 +204,7 @@ Friday 10.8 10.5</pre>
         </div>
         <div id="twoRawPanel">
           <p>One line per measurement: the thing, the person, the number. Everyone measures everything at least twice, equally often.</p>
-          <span class="small soft">Example</span>
+          <span class="small soft">How to write it</span>
           <pre class="sample">Cookie1 Ana 10.2
 Cookie1 Ana 10.6
 Cookie1 Ben 12.1</pre>
@@ -230,8 +230,9 @@ Cookie1 Ben 12.1</pre>
           <button type="button" class="plain" id="clearBtn">Clear</button>
           <button type="button" class="plain" id="kindBtn"></button>
         </div>
-        <p class="small soft" id="presetLabel">Or try an example:</p>
+        <p class="small soft" id="presetLabel">No numbers yet? Use ours. The cookies are made up.</p>
         <div class="row" id="presetRow" role="group" aria-labelledby="presetLabel"></div>
+        <p class="put-back" hidden><button type="button" class="plain">Put my numbers back</button></p>
         <p class="error" id="dataError" role="alert"></p>
         <div class="row simple-only" style="margin-top:14px">
           <button type="button" class="primary" id="toStep3Btn">Next: check them</button>
@@ -241,6 +242,7 @@ Cookie1 Ben 12.1</pre>
       <section class="panel" id="step3" data-n="3">
         <p class="soft small simple-only">Step 3 of 3</p>
         <h2 tabindex="-1">Is this right?</h2>
+        <p class="put-back" hidden>Your own numbers are safe. <button type="button" class="plain">Put my numbers back</button></p>
         <div id="dataPreview" aria-live="polite"></div>
         <details id="moreOptions">
           <summary>More options</summary>
@@ -1799,6 +1801,9 @@ Cookie1 Ben 12.1</pre>
             b.setAttribute("aria-pressed", String(Number(b.dataset.draws) === appDraws));
           });
           renderPresets();
+          all(".put-back").forEach(function(el) {
+            el.hidden = keptIndex() < 0;
+          });
           updatePreview();
         }
         let sayTimer = null;
@@ -1811,21 +1816,85 @@ Cookie1 Ben 12.1</pre>
         }
 
         /* ---------- examples ---------- */
+        /* core:start */
         const raw = function(lines) {
           return lines.join(NL);
         };
+        /* one row per cookie: two weighings by each person, in the order of the names */
+        const weighed = function(people, rows) {
+          return raw(rows.flatMap(function(row, i) {
+            return row.split(" ").map(function(v, j) {
+              return "Cookie" + (i + 1) + " " + people[Math.floor(j / 2)] + " " + v;
+            });
+          }));
+        };
+        /* the simple ones show one kind of answer each; the tests check that they still do */
         const EXAMPLES = [
-          { mode: "oneway", name: "Cookie weights (made up)", simple: true, set: { oneRaw: raw(["Batch1 12.1 11.8 12.4 11.9 12.2", "Batch2 15.2 14.8 15.5 15.1 14.9", "Batch3 13.0 12.7 13.3 12.9 13.1", "Batch4 12.0 12.3 11.7 12.1 11.9"]) } },
-          { mode: "oneway", name: "Cookies, uneven batches (made up)", simple: true, set: { oneRaw: raw(["Batch1 12.1 11.8 12.4 11.9 12.2", "Batch2 15.2 14.8 15.5", "Batch3 13.0 12.7 13.3 12.9", "Batch4 12.0 12.3 11.7 12.1 11.9"]) } },
-          { mode: "oneway", name: "Dye batches (real, from the paper)", simple: true, set: { oneRaw: raw(["Batch1 1545 1440 1440 1520 1580", "Batch2 1540 1555 1490 1560 1495", "Batch3 1595 1550 1605 1510 1560", "Batch4 1445 1440 1595 1465 1545", "Batch5 1595 1630 1515 1635 1625", "Batch6 1520 1455 1450 1480 1445"]) } },
+          { mode: "oneway", name: "Cookies from four ovens", simple: true, set: { oneRaw: raw(["Oven1 12.1 11.8 12.4 11.9 12.2", "Oven2 15.2 14.8 15.5 15.1 14.9", "Oven3 13.0 12.7 13.3 12.9 13.1", "Oven4 12.0 12.3 11.7 12.1 11.9"]) } },
+          { mode: "oneway", name: "Cookies from one careless baker", simple: true, set: { oneRaw: raw(["Tray1 11.5 11.6 12.3 11.5 11.9 14.5", "Tray2 13.5 10.6 12.4 11.9 12.0 9.9", "Tray3 12.3 14.1 10.8 13.5 10.8 15.1", "Tray4 11.4 12.3 13.3 13.2 12.8 12.3", "Tray5 10.2 15.5 9.4 13.2 11.8 12.2", "Tray6 10.6 12.4 9.6 12.5 8.2 15.4"]) } },
+          { mode: "oneway", name: "Dye batches from a real factory", simple: true, set: { oneRaw: raw(["Batch1 1545 1440 1440 1520 1580", "Batch2 1540 1555 1490 1560 1495", "Batch3 1595 1550 1605 1510 1560", "Batch4 1445 1440 1595 1465 1545", "Batch5 1595 1630 1515 1635 1625", "Batch6 1520 1455 1450 1480 1445"]) } },
+          { mode: "oneway", name: "Cookies, uneven batches", set: { oneRaw: raw(["Batch1 12.1 11.8 12.4 11.9 12.2", "Batch2 15.2 14.8 15.5", "Batch3 13.0 12.7 13.3 12.9", "Batch4 12.0 12.3 11.7 12.1 11.9"]) } },
           { mode: "oneway", name: "Generated data, negative classical estimate (Table 2)", kind: "summary", set: { osB: 6, osW: 5, osMB: 8.3363, osMW: 14.9459, osMean: 5.6656 } },
           { mode: "oneway", name: "Smallpox vaccine (section 3.3)", kind: "summary", set: { osB: 6, osW: 4, osMB: 1.055, osMW: 1, osMean: 0 } },
-          { mode: "twoway", name: "Two people weigh cookies (made up)", simple: true, gauge: true, set: { tsAName: "Cookie", tsBName: "Person", twoRaw: raw(["Cookie1 Ana 10.2", "Cookie1 Ana 10.6", "Cookie1 Ben 12.1", "Cookie1 Ben 11.8", "Cookie2 Ana 13.2", "Cookie2 Ana 13.6", "Cookie2 Ben 15.0", "Cookie2 Ben 15.4", "Cookie3 Ana 11.0", "Cookie3 Ana 11.3", "Cookie3 Ben 12.4", "Cookie3 Ben 12.1"]) } },
+          { mode: "twoway", name: "Cookies weighed with care", simple: true, gauge: true, set: { tsAName: "Cookie", tsBName: "Person", twoRaw: weighed(["Ana", "Ben", "Cam"], ["10.0 10.3 10.3 10.2 9.7 10.1", "13.3 13.1 13.4 13.6 13.1 13.3", "11.2 11.4 11.1 11.1 10.9 11.1", "14.5 14.7 14.8 14.7 14.6 14.6", "12.0 12.5 12.4 12.3 12.3 12.0", "9.6 9.4 9.6 9.6 9.5 9.4"]) } },
+          { mode: "twoway", name: "Cookies weighed in a hurry", simple: true, gauge: true, set: { tsAName: "Cookie", tsBName: "Person", twoRaw: weighed(["Ana", "Ben", "Cam"], ["11.3 11.7 14.4 12.7 9.5 11.9", "10.8 9.1 11.8 14.3 11.7 13.6", "8.2 12.5 11.6 13.1 11.1 10.7", "8.9 9.7 15.8 14.1 13.4 13.5", "9.6 13.1 14.3 14.2 12.1 11.9", "10.1 10.9 12.6 13.9 11.0 11.4"]) } },
+          { mode: "twoway", name: "Cookies weighed by only two people", simple: true, gauge: true, set: { tsAName: "Cookie", tsBName: "Person", twoRaw: weighed(["Ana", "Ben"], ["10.2 10.6 12.1 11.8", "13.2 13.6 15.0 15.4", "11.0 11.3 12.4 12.1"]) } },
           { mode: "twoway", name: "Starter motors (Table 5)", kind: "summary", gauge: true, set: { tsAName: "Part", tsBName: "Operator", tsA: 10, tsB: 3, tsW: 3, tsMA: 437.328, tsMB: 19.633, tsMAB: 2.695, tsMW: 0.51111, tsMean: 35.8 } },
           { mode: "twoway", name: "Muzzle velocity (Table 3)", kind: "summary", gauge: false, set: { tsAName: "Charge", tsBName: "Projectile", tsA: 4, tsB: 4, tsW: 2, tsMA: 223, tsMB: 30.71, tsMAB: 28.63, tsMW: 32.25, tsMean: 0 }, say: "The paper gives no overall average here, so it is set to 0. The variances are not affected." }
         ];
+        /* core:end */
+
+        /* ---------- keeping the visitor's own numbers safe ---------- */
+        let kept = []; /* newest last; saved with everything else */
+        const DATA = {
+          oneway: [["oneRaw"], ["osB", "osW", "osMB", "osMW", "osMean"]],
+          twoway: [["twoRaw"], ["tsA", "tsB", "tsW", "tsMA", "tsMB", "tsMAB", "tsMW", "tsMean"]]
+        };
+        /* true when some numbers are neither the starting values nor one of our examples */
+        function hasOwnNumbers() {
+          return DATA[mode].some(function(ids) {
+            const same = function(want) {
+              return ids.every(function(id) {
+                return $(id).value.trim() === String(want(id)).trim();
+              });
+            };
+            return !same(function(id) {
+              return $(id).defaultValue;
+            }) && !EXAMPLES.some(function(x) {
+              return same(function(id) {
+                return x.set[id];
+              });
+            });
+          });
+        }
+        function snapshot() {
+          const values = {};
+          DATA[mode].flat().concat(mode === "twoway" ? ["tsAName", "tsBName"] : []).forEach(function(id) {
+            values[id] = $(id).value;
+          });
+          return { mode: mode, kind: kind, gauge: $("gaugeOn").checked, values: values };
+        }
+        function keptIndex() {
+          return kept.map(function(k) {
+            return k.mode;
+          }).lastIndexOf(mode);
+        }
+        function putBack() {
+          const mine = kept.splice(keptIndex(), 1)[0];
+          if (hasOwnNumbers()) kept.unshift(snapshot());
+          kind = mine.kind;
+          $("gaugeOn").checked = mine.gauge;
+          Object.keys(mine.values).forEach(function(id) {
+            $(id).value = mine.values[id];
+          });
+          applyForm();
+          saveSoon();
+          say("Your numbers are back.");
+          goTo(3);
+        }
         function loadExample(x) {
           mode = x.mode;
+          if (hasOwnNumbers()) kept.push(snapshot());
           kind = x.kind || "raw";
           Object.keys(x.set).forEach(function(id) {
             $(id).value = x.set[id];
@@ -1853,6 +1922,9 @@ Cookie1 Ben 12.1</pre>
 
         /* ---------- remembering ---------- */
         const KEY = "vcg-state-v1";
+        function savedState() {
+          return Object.assign(collectState(), { kept: kept });
+        }
         function collectState() {
           const st = { mode: mode, kind: kind, appLevel: appLevel, appDraws: appDraws };
           all("[data-save]").forEach(function(el) {
@@ -1874,8 +1946,8 @@ Cookie1 Ben 12.1</pre>
           clearTimeout(saveTimer);
           saveTimer = setTimeout(async function() {
             try {
-              if (window.tinker && tinker.storage) await tinker.storage.set(KEY, collectState());
-              else localStorage.setItem("tk:" + KEY, JSON.stringify(collectState()));
+              if (window.tinker && tinker.storage) await tinker.storage.set(KEY, savedState());
+              else localStorage.setItem("tk:" + KEY, JSON.stringify(savedState()));
             } catch (e) {
               reportError(e, "saving");
             }
@@ -1891,6 +1963,9 @@ Cookie1 Ben 12.1</pre>
           if (!st || typeof st !== "object") return;
           if (st.mode === "oneway" || st.mode === "twoway") mode = st.mode;
           if (st.kind === "raw" || st.kind === "summary") kind = st.kind;
+          if (Array.isArray(st.kept)) kept = st.kept.filter(function(k) {
+            return k && DATA[k.mode] && k.values;
+          });
           if ([90, 95, 99].includes(st.appLevel)) appLevel = st.appLevel;
           if ([10000, 30000, 100000].includes(st.appDraws)) appDraws = st.appDraws;
           all("[data-save]").forEach(function(el) {
@@ -1945,7 +2020,10 @@ Cookie1 Ben 12.1</pre>
         });
         click("toStep3Btn", function() {
           if (updatePreview()) return goTo(3);
-          if (!$("dataError").textContent) $("dataError").textContent = "Add some numbers first, or try an example.";
+          if (!$("dataError").textContent) $("dataError").textContent = "Add some numbers first, or use ours.";
+        });
+        all(".put-back button").forEach(function(b) {
+          b.addEventListener("click", putBack);
         });
         click("heroRunBtn", function() {
           loadExample(EXAMPLES.find(function(x) {

@@ -123,3 +123,24 @@ test("names with spaces work when pasted from a spreadsheet", () => {
   const p = c.parseTwoRaw("Cookie 1\tAna\t10\nCookie 1\tAna\t11\nCookie 1\tBen\t13\nCookie 1\tBen\t12\nCookie 2\tAna\t15\nCookie 2\tAna\t17\nCookie 2\tBen\t16\nCookie 2\tBen\t19");
   assert.deepEqual([p.Alevels, p.Blevels], [["Cookie 1", "Cookie 2"], ["Ana", "Ben"]]);
 });
+
+test("each simple example gives the kind of answer it is there to show", () => {
+  const { EXAMPLES } = loadCore(["EXAMPLES"]);
+  const got = Object.fromEntries(EXAMPLES.filter((x) => x.simple).map((x) => {
+    const one = x.mode === "oneway";
+    const p = one ? c.computeOneRaw(c.parseOneRaw(x.set.oneRaw)) : c.parseTwoRaw(x.set.twoRaw);
+    const s = simulate(c, p, { N: 30000 });
+    const m = c.mainSource(one
+      ? [{ key: "groups", st: s.icc }, { key: "repeats", st: c.restOf(s.icc) }]
+      : [{ key: "real", st: s.rhoP }, { key: "measuring", st: s.rhoM }]);
+    return [x.name, m.sure ? m.lead.key : "too early"];
+  }));
+  assert.deepEqual(got, {
+    "Cookies from four ovens": "groups",
+    "Cookies from one careless baker": "repeats",
+    "Dye batches from a real factory": "too early",
+    "Cookies weighed with care": "real",
+    "Cookies weighed in a hurry": "measuring",
+    "Cookies weighed by only two people": "too early",
+  });
+});
