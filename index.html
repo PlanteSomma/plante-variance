@@ -40,6 +40,7 @@
       a { color: var(--blue); }
       svg { display: block; width: 100%; height: auto; }
 
+      .eyebrow { font-size: 12px; color: var(--soft); margin: 0 0 10px; }
       .soft { color: var(--soft); }
       .small { font-size: 14px; }
       .panel { background: var(--surface); border-radius: 20px; padding: 18px 16px; margin: 0 0 14px; }
@@ -112,6 +113,7 @@
 
       @media (min-width: 640px) {
         main { padding: 28px 20px 64px; }
+        .eyebrow { font-size: 14px; }
         h1 { font-size: 38px; } h2 { font-size: 28px; } .headline { font-size: 32px; }
         .panel { padding: 26px; }
         .primary { width: auto; min-width: 200px; }
@@ -133,10 +135,11 @@
   </head>
   <body>
     <main>
+      <p class="eyebrow">Based on <a href="https://doi.org/10.1002/cjs.70051" target="_blank" rel="noopener">Plante &amp; Plante (2026), <cite>Canadian Journal of Statistics</cite></a></p>
       <header id="hero">
         <h1>How much does each thing mess up your measurements?</h1>
         <p class="simple-only">Measure anything twice and the numbers wiggle. Do your <b>groups</b> really differ, or do the numbers vary just as much <b>inside each group</b>? This page works it out.</p>
-        <p class="tech-only">Non-negative Gaussian estimation of variance components (Plante &amp; Plante, 2026): one-way, balanced or unbalanced, and balanced two-way crossed random effects models.</p>
+        <p class="tech-only">Non-negative Gaussian estimation of variance components: one-way, balanced or unbalanced, and balanced two-way crossed random effects models.</p>
         <label class="check"><input type="checkbox" id="simpleMode" data-save checked> <span>Use simple words <span class="soft small">Turn off for the technical view</span></span></label>
       </header>
 
