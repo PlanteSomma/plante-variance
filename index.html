@@ -2449,7 +2449,7 @@ html{background:var(--tk-bg)}</style><script>(() => {
         function fCDF(x, d1, d2) {
           if (x <= 0) return 0;
           if (!isFinite(x)) return 1;
-          return betai(d1 / 2, d2 / 2, (d1 * x) / (d1 + d2 * x));
+          return betai(d1 / 2, d2 / 2, (d1 * x) / (d1 * x + d2));
         }
         function normInv(p) {
           const a = [-3.969683028665376e01, 2.209460984245205e02, -2.759285984469534e02, 1.383577518672690e02, -3.066479806614716e01, 2.506628277459239e00];
@@ -2500,8 +2500,9 @@ html{background:var(--tk-bg)}</style><script>(() => {
             x = xn;
             if (Math.abs(step) < 1e-11 * x) break;
           }
-          if (!(x > 0) || !isFinite(x)) x = chi2QuantileRobust(p, k);
-          return x;
+          /* Newton can stall far in the lower tail when k is small: check, then bisect */
+          const settled = x > 0 && isFinite(x) && Math.abs(chi2CDF(x, k) / p - 1) < 1e-8;
+          return settled ? x : chi2QuantileRobust(p, k);
         }
         function fQuantile(p, d1, d2, iters) {
           if (p <= 0) return 0;
@@ -2768,7 +2769,10 @@ html{background:var(--tk-bg)}</style><script>(() => {
             sumN2 += g.n * g.n;
           });
           const dfB = B - 1, dfW = Wplus - B;
-          if (dfW <= 0) throw new Error("You need some repeats. Right now each group may have only one measurement, so we can’t tell “groups really differ” from “measuring is messy”. Add a second measurement to at least 2 groups. (Technical: within-group df must be > 0.)");
+          const replicated = enriched.filter(function(g) {
+            return g.n > 1;
+          }).length;
+          if (replicated < 2) throw new Error("You need some repeats. At least 2 groups must have 2 or more measurements. Otherwise we can’t tell “groups really differ” from “measuring is messy”.");
           if (!(SB > 0)) throw new Error("All group averages are exactly the same, so there’s no between-group wiggle to split. Check the data — did a group name get copied wrongly?");
           if (!(SW > 0)) throw new Error("Repeats inside every group are identical, so inside-group wiggle is zero and the maths breaks down. Check the data — are repeats really identical, or copied by mistake?");
           const balanced = enriched.every(function(g) {
@@ -3173,10 +3177,8 @@ html{background:var(--tk-bg)}</style><script>(() => {
         /* simulation draws */
         function conditionalVC(S, df, Eprev, coeff) {
           const Gmax = chi2CDF(S / Eprev, df);
-          let q = randU() * Gmax;
-          q = clamp(q, 1e-13, 1 - 1e-13);
-          let chiQ = chi2QuantileFast(q, df);
-          if (!(chiQ > 0) || !isFinite(chiQ)) chiQ = chi2QuantileRobust(q, df);
+          const q = clamp(randU() * Gmax, 1e-13, 1 - 1e-13);
+          const chiQ = chi2QuantileFast(q, df);
           const v = (S / chiQ - Eprev) / coeff;
           return v > 0 ? v : 0;
         }

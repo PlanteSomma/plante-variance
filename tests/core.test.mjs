@@ -79,3 +79,8 @@ test("unequal-group method agrees with Proposition 1 when sizes are equal", () =
   const even = c.ratioInfo(p, 0.05), general = c.ratioInfo({ ...p, balanced: false }, 0.05);
   near(general.meLo, even.meLo, 1e-6); near(general.meHi, even.meHi, 1e-6);
 });
+
+test("at least two groups must have repeats, as the paper requires", () => {
+  assert.throws(() => c.computeOneRaw(c.parseOneRaw("A 1 2\nB 3\nC 4")), /At least 2 groups/);
+  assert.doesNotThrow(() => c.computeOneRaw(c.parseOneRaw("A 1 2\nB 3 5\nC 4")));
+});
