@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Find out whether your measurements differ between groups or inside them. A free tool built on the work of Dr. André Plante.">
     <title>Where do the differences come from?</title>
     <style>
       /* Mobile first: base rules suit a phone; the two min-width blocks at the end widen them. */
@@ -42,6 +43,7 @@
 
       .eyebrow { font-size: 12px; color: var(--soft); margin: 0 0 10px; }
       .eyebrow strong { display: block; color: var(--text); font-size: 14px; }
+      .dedication { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 18px; font-style: italic; max-width: 34em; }
       .soft { color: var(--soft); }
       .small { font-size: 14px; }
       .panel { background: var(--surface); border-radius: 20px; padding: 18px 16px; margin: 0 0 14px; }
@@ -63,9 +65,10 @@
       .art { fill: var(--soft); } .art .a { fill: var(--blue); } .art .line { stroke: var(--line); stroke-width: 2; fill: none; }
 
       .fields { display: grid; gap: 12px; margin: 12px 0; }
+      .pair { grid-template-columns: 1fr 1fr; }
       .fields label { display: block; font-size: 14px; color: var(--soft); margin-bottom: 4px; }
       .input { width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); padding: 10px 12px; }
-      textarea.input { font-family: var(--mono); min-height: 150px; resize: vertical; }
+      textarea.input { font-family: var(--mono); min-height: 120px; resize: vertical; }
       .sample { font: 14px/1.5 var(--mono); white-space: pre-wrap; background: var(--raised); border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; }
       .error { color: var(--bad); font-weight: 600; }
       .error:empty, .status:empty { display: none; }
@@ -168,7 +171,7 @@
         <p class="soft small simple-only">Step 2 of 3</p>
         <h2 tabindex="-1">Add your numbers</h2>
         <div id="oneRawPanel">
-          <p>One line per group: its name, then its numbers. Groups can be different sizes.</p>
+          <p>One line per group: its name, then its numbers. Groups can be different sizes. You can paste from a spreadsheet.</p>
           <pre class="sample">Monday 10.1 9.8 10.4
 Tuesday 12.2 11.9 12.5
 Friday 10.8 10.5</pre>
@@ -186,12 +189,12 @@ Friday 10.8 10.5</pre>
             <div><label for="osMean">Overall average</label><input class="input" id="osMean" data-save type="number" inputmode="decimal" step="any" value="1527.5"></div>
           </div>
         </div>
-        <div id="twoNames" class="fields">
-          <div><label for="tsAName">What was measured? (factor A)</label><input class="input" id="tsAName" data-save type="text" value="Part" maxlength="40"></div>
-          <div><label for="tsBName">Who or what measured it? (factor B)</label><input class="input" id="tsBName" data-save type="text" value="Person" maxlength="40"></div>
+        <div id="twoNames" class="fields pair">
+          <div><label for="tsAName">What was measured?<span class="tech-only"> (factor A)</span></label><input class="input" id="tsAName" data-save type="text" value="Cookie" maxlength="40"></div>
+          <div><label for="tsBName">Measured by?<span class="tech-only"> (factor B)</span></label><input class="input" id="tsBName" data-save type="text" value="Person" maxlength="40"></div>
         </div>
         <div id="twoRawPanel">
-          <p>One line per measurement: the thing, the person, the number. Everyone must measure everything, equally often, at least twice.</p>
+          <p>One line per measurement: the thing, the person, the number. Everyone measures everything at least twice, equally often.</p>
           <pre class="sample">Cookie1 Ana 10.2
 Cookie1 Ana 10.6
 Cookie1 Ben 12.1</pre>
@@ -210,17 +213,6 @@ Cookie1 Ben 12.1</pre>
             <div><label for="tsMW">Mean square within</label><input class="input" id="tsMW" data-save type="number" inputmode="decimal" step="any" value="0.51111"></div>
             <div><label for="tsMean">Overall average</label><input class="input" id="tsMean" data-save type="number" inputmode="decimal" step="any" value="35.8"></div>
           </div>
-        </div>
-        <div id="gaugeWrap">
-          <label class="check"><input type="checkbox" id="gaugeOn" data-save checked> <span>Tell me if the <b>measuring</b> is the problem <span class="soft small tech-only">Gauge R&amp;R: factor A = process, factor B = measurement system</span></span></label>
-          <details id="tolFields">
-            <summary>I have limits the numbers must stay inside</summary>
-            <div class="fields">
-              <div><label for="tolLSL">Lowest acceptable (LSL)</label><input class="input" id="tolLSL" data-save type="number" inputmode="decimal" step="any"></div>
-              <div><label for="tolUSL">Highest acceptable (USL)</label><input class="input" id="tolUSL" data-save type="number" inputmode="decimal" step="any"></div>
-              <div><label for="tolK">Spread multiplier (k), usually 6</label><input class="input" id="tolK" data-save type="number" inputmode="decimal" step="any" value="6"></div>
-            </div>
-          </details>
         </div>
         <input type="file" id="fileInput" accept=".csv,.txt,.tsv,.dat,text/plain,text/csv" hidden>
         <div class="row">
@@ -244,6 +236,17 @@ Cookie1 Ben 12.1</pre>
         <details id="moreOptions">
           <summary>More options</summary>
           <div>
+        <div id="gaugeWrap">
+          <label class="check"><input type="checkbox" id="gaugeOn" data-save checked> <span>Tell me if the <b>measuring</b> is the problem <span class="soft small tech-only">Gauge R&amp;R: factor A = process, factor B = measurement system</span></span></label>
+          <details id="tolFields">
+            <summary>I have limits the numbers must stay inside</summary>
+            <div class="fields">
+              <div><label for="tolLSL">Lowest acceptable (LSL)</label><input class="input" id="tolLSL" data-save type="number" inputmode="decimal" step="any"></div>
+              <div><label for="tolUSL">Highest acceptable (USL)</label><input class="input" id="tolUSL" data-save type="number" inputmode="decimal" step="any"></div>
+              <div><label for="tolK">Spread multiplier (k), usually 6</label><input class="input" id="tolK" data-save type="number" inputmode="decimal" step="any" value="6"></div>
+            </div>
+          </details>
+        </div>
             <p id="levelLabel" class="small soft">How wide should the ranges be?</p>
             <div class="row" role="group" aria-labelledby="levelLabel">
               <button type="button" class="chip" data-level="90">90%</button> <button type="button" class="chip" data-level="95">95% (usual)</button> <button type="button" class="chip" data-level="99">99%</button>
@@ -301,6 +304,7 @@ Cookie1 Ben 12.1</pre>
           <ul>
             <li><b>Group:</b> things that belong together, such as one batch, day or clinic.</li>
             <li><b>Repeat:</b> another measurement in the same group.</li>
+            <li><b>Combined:</b> when some people measure some things differently, beyond the general habits of each.</li>
             <li><b>Typical spread:</b> how far numbers usually sit from their average, in your own units. Statisticians call it the standard deviation.</li>
             <li><b>Variance (σ²):</b> the typical spread, squared. Variances add up, so shares are worked out from them.</li>
             <li><b>Range:</b> the middle 95% of the simulated answers. The paper calls it a margin of error. It shows precision for these data. It does not promise to contain the true value.</li>
@@ -338,7 +342,8 @@ Cookie1 Ben 12.1</pre>
             <p class="small soft">This page is an independent implementation. It is checked against the paper’s Tables 2, 3 and 5.</p>
           </div>
         </details>
-        <p class="small soft" style="margin-top:14px">Your numbers stay on this device. Nothing is sent anywhere.</p>
+        <p class="small soft" style="margin-top:14px">Your numbers stay on this device. They are never sent anywhere.</p>
+        <p class="dedication">Dr. André Plante spent decades on the question of how sure we can be. In his last days he was looking forward to apps that would share his method with everyone. This is one of them.</p>
       </section>
 
       <div popover id="t-sim">The page tries thousands of answers that could have produced your numbers. Each try is one simulated answer.</div>
@@ -594,7 +599,11 @@ Cookie1 Ben 12.1</pre>
           return t !== "" && isFinite(Number(t));
         }
         function tokenize(line) {
-          return line.trim().split(/[\s,;]+/).filter(Boolean);
+          /* cells from a spreadsheet keep their spaces: "Batch 1<tab>10.2" */
+          if (/[\t;]/.test(line)) return line.split(/[\t;]/).map(function(t) {
+            return t.trim();
+          }).filter(Boolean);
+          return line.trim().split(/[\s,]+/).filter(Boolean);
         }
 
         /* a heading may be skipped only when it holds no digits: "10.2x" is a typo, not a heading */
@@ -649,7 +658,7 @@ Cookie1 Ben 12.1</pre>
                 for (let j = 1; j < t.length; j++) addVal(lab, Number(t[j]));
               }
               else if (isHeader(t, i)) note = "I skipped the first line as a heading: “" + lines[0] + "”.";
-              else throw new Error("Line " + (i + 1) + " doesn’t look right. Each line should be: group name (one word, no spaces), then its numbers. Example: BatchA 10 11 9");
+              else throw new Error("Line " + (i + 1) + " doesn’t look right. Write a one-word name, then its numbers, like this: Batch1 10 11 9");
             });
           } else if (allNumeric) {
             const distinctFirst = new Set(firstToks);
@@ -664,7 +673,7 @@ Cookie1 Ben 12.1</pre>
             } else {
               note = "I read each column as one group.";
               const ncol = tokLines[0].length;
-              if (ncol < 2) throw new Error("That looks like one long list, not groups. We need at least 2 groups to compare. Put a one-word group name at the start of each line, like “BatchA 10 11 9”.");
+              if (ncol < 2) throw new Error("That looks like one long list. Put each group on its own line, with its name first, like this: Batch1 10 11 9");
               tokLines.forEach(function(t, i) {
                 if (t.length !== ncol) throw new Error("Row " + (i + 1) + " has a different number of columns than row 1. For unequal group sizes, use the labelled format: group name first on each line.");
               });
@@ -677,12 +686,13 @@ Cookie1 Ben 12.1</pre>
               }
             }
           } else {
-            throw new Error("We couldn’t read that format. Try this: one line per group, a one-word name first, then numbers separated by spaces — e.g. BatchA 10 11 9");
+            throw new Error("I can’t read that yet. Put each group on its own line, with its name first, like this: Batch1 10 11 9");
           }
           const gs = groups.filter(function(g) {
             return g.values.length > 0;
           });
-          if (gs.length < 2) throw new Error("We found fewer than 2 groups. You need at least 2 groups to compare — add another line with a different group name.");
+          if (gs.length === 1 && lines.length > 1) throw new Error("Every line starts with “" + gs[0].label + "”, so it looks like one group. Use one-word names, such as " + gs[0].label + "1 and " + gs[0].label + "2.");
+          if (gs.length < 2) throw new Error("There is only one group. Add another line with a different name.");
           gs.note = note;
           return gs;
         }
@@ -711,7 +721,7 @@ Cookie1 Ben 12.1</pre>
           const replicated = enriched.filter(function(g) {
             return g.n > 1;
           }).length;
-          if (replicated < 2) throw new Error("You need some repeats. At least 2 groups must have 2 or more measurements. Otherwise we can’t tell “groups really differ” from “measuring is messy”.");
+          if (replicated < 2) throw new Error("At least 2 groups need 2 or more numbers. One number cannot show how much a group varies inside.");
           if (!(SB > 0)) throw new Error("Every group has the same average, so there is nothing to compare. Was a line copied twice?");
           if (!(SW > 0)) throw new Error("The numbers inside each group are identical, so there is nothing to compare. Were they copied by mistake?");
           const balanced = enriched.every(function(g) {
@@ -799,11 +809,11 @@ Cookie1 Ben 12.1</pre>
                 Blevels.push(b);
               }
             } else if (isHeader(t, i)) note = "I skipped the first line as a heading: “" + lines[0] + "”.";
-            else throw new Error("Line " + (i + 1) + " doesn’t look right. Each line should be: first thing, second thing, number — e.g. Part1 Alice 10.2");
+            else throw new Error("Line " + (i + 1) + " doesn’t look right. Write the thing, the person, then the number, like this: Cookie1 Ana 10.2");
           });
           const A = Alevels.length, B = Blevels.length;
-          if (A < 2 || B < 2) throw new Error("This two-way version needs at least 2 levels of each factor (e.g. at least 2 parts and at least 2 people/machines).");
-          if (cells.size !== A * B) throw new Error("Some combinations are missing: we found " + cells.size + " of " + (A * B) + " combinations. This simple version needs every combination measured. Check for a typo in a name — one different spelling creates a “new” level by mistake.");
+          if (A < 2 || B < 2) throw new Error("You need at least 2 things, measured by at least 2 people or machines.");
+          if (cells.size !== A * B) throw new Error("Some pairs are missing: I found " + cells.size + " of " + (A * B) + ". Everyone must measure everything. A name spelled two ways also causes this.");
           let Wrep = null;
           cells.forEach(function(c) {
             if (Wrep === null) Wrep = c.values.length; else if (c.values.length !== Wrep) Wrep = -1;
@@ -1448,7 +1458,7 @@ Cookie1 Ben 12.1</pre>
           const n = one ? p.Wplus : p.N;
           let h = "<p>" + (one
             ? "I read <b>" + p.B + " groups</b> and <b>" + fmtInt(n) + " measurements</b>."
-            : "I read <b>" + p.A + " × " + p.B + "</b> (" + esc(p.AName) + " × " + esc(p.BName) + "), each measured <b>" + p.Wrep + " times</b>: " + fmtInt(n) + " measurements.") +
+            : "I read <b>" + p.A + "</b> under “" + esc(p.AName) + "” and <b>" + p.B + "</b> under “" + esc(p.BName) + "”. Each pair has <b>" + p.Wrep + " measurements</b>, so " + fmtInt(n) + " in total.") +
             " The overall average is <b>" + fmt(p.grandMean) + "</b>.</p>";
           if (p.note) h += '<p class="note">' + esc(p.note) + "</p>";
           const rows = one ? p.groups : p.cellsList && p.cellsList.map(function(c) {
@@ -1476,20 +1486,24 @@ Cookie1 Ben 12.1</pre>
             $("runBtn").disabled = running;
             return p;
           } catch (e) {
-            $("dataPreview").innerHTML = '<p class="soft">Nothing to check yet. ' + esc(e.message) + "</p>";
-            $("runBtn").disabled = true;
             /* an empty box is not a mistake */
-            const box = $(mode === "oneway" ? "oneRaw" : "twoRaw");
-            $("dataError").textContent = kind === "raw" && box.value.trim() === "" ? "" : e.message;
+            const empty = kind === "raw" && rawBox().value.trim() === "";
+            $("dataPreview").innerHTML = empty ? '<p class="soft">Your numbers will appear here.</p>' : '<p class="error">' + esc(e.message) + "</p>";
+            $("runBtn").disabled = true;
+            $("dataError").textContent = empty ? "" : e.message;
             return null;
           }
         }
 
         /* ---------- the answer ---------- */
-        function sharesOf(p, S) {
+        function sharesOf(p, S, gauge) {
           if (p.design === "oneway") return [
-            { name: "Differences between groups", tag: "Groups", st: S.icc, spread: S.sigmaB, piles: S.sigmaB.piles },
-            { name: "Differences between repeats in a group", tag: "Repeats", st: restOf(S.icc), spread: S.sigmaW }
+            { name: "Differences between groups", tag: "Groups", st: S.icc, spread: S.sigmaB, piles: S.sigmaB.piles, means: "Group averages usually sit this far from the overall average" },
+            { name: "Differences between repeats in a group", tag: "Repeats", st: restOf(S.icc), spread: S.sigmaW, means: "Measurements in one group usually sit this far from that group’s average" }
+          ];
+          if (gauge) return [
+            { name: "Real differences: " + p.AName, tag: "Real", st: S.rhoP, spread: S.sigmaA, piles: S.sigmaA.piles, means: "Real differences usually move a number by" },
+            { name: "The measuring: " + p.BName + ", combined effects and repeats", tag: "Measuring", st: S.rhoM, spread: S.gammaM, means: "The measuring usually moves a number by" }
           ];
           return [
             { name: p.AName, tag: p.AName, st: S.propA, spread: S.sigmaA, piles: S.sigmaA.piles },
@@ -1507,7 +1521,7 @@ Cookie1 Ben 12.1</pre>
             const m = mainSource([{ key: "groups", st: S.icc }, { key: "repeats", st: restOf(S.icc) }]);
             if (!m.sure) return {
               title: "Too early to tell.",
-              detail: "The groups could account for anywhere from " + shortPct(S.icc.meLo) + " to " + shortPct(S.icc.meHi) + " of the variation. The best single answer is " + shortPct(S.icc.median) + ".",
+              detail: "Your numbers fit very different answers. The groups could account for anywhere from " + shortPct(S.icc.meLo) + " to " + shortPct(S.icc.meHi) + " of the variation. The best single answer is " + shortPct(S.icc.median) + ".",
               next: p.dfB < p.dfW ? "Measure more groups. You have " + p.B + ", and that limits the answer most." : "Take more measurements in each group."
             };
             if (m.lead.key === "groups") return {
@@ -1526,8 +1540,8 @@ Cookie1 Ben 12.1</pre>
             const m = mainSource([{ key: "real", st: S.rhoP }, { key: "measuring", st: S.rhoM }]);
             if (!m.sure) return {
               title: "Too early to tell.",
-              detail: "The measuring could account for anywhere from " + shortPct(S.rhoM.meLo) + " to " + shortPct(S.rhoM.meHi) + " of the variation.",
-              next: p.B <= p.A ? "Add more under “" + B + "”. You have " + p.B + "." : "Add more under “" + A + "”. You have " + p.A + "."
+              detail: "Your numbers fit very different answers. The measuring could account for anywhere from " + shortPct(S.rhoM.meLo) + " to " + shortPct(S.rhoM.meHi) + " of the variation. The best single answer is " + shortPct(S.rhoM.median) + ".",
+              next: p.B <= p.A ? "Add more to “" + B + "”. You have " + p.B + ", and that limits the answer most." : "Add more to “" + A + "”. You have " + p.A + ", and that limits the answer most."
             };
             if (m.lead.key === "real") return {
               title: "Most of the difference is real.",
@@ -1549,11 +1563,11 @@ Cookie1 Ben 12.1</pre>
           return {
             title: "Too early to name one main source.",
             detail: "The largest looks like “" + lead + "”, with " + range(m.lead.st) + ".",
-            next: p.B <= p.A ? "Add more under “" + B + "”. You have " + p.B + "." : "Add more under “" + A + "”. You have " + p.A + "."
+            next: p.B <= p.A ? "Add more to “" + B + "”. You have " + p.B + ", and that limits the answer most." : "Add more to “" + A + "”. You have " + p.A + ", and that limits the answer most."
           };
         }
         function answerHTML(p, S, gauge) {
-          const v = verdict(p, S, gauge), shares = sharesOf(p, S);
+          const v = verdict(p, S, gauge), shares = sharesOf(p, S, gauge);
           const sum = shares.reduce(function(t, s) {
             return t + s.st.median;
           }, 0);
@@ -1575,10 +1589,10 @@ Cookie1 Ben 12.1</pre>
           }).map(function(s) {
             return "“" + s.name + "”";
           });
-          if (zero.length) h += '<p class="note">There may be no real effect at all for ' + esc(zero.join(" or ")) + ". The simulated answers crowd towards zero.</p>";
+          if (zero.length) h += '<p class="note">This may make no real difference: ' + esc(zero.join(" or ")) + ". Its simulated answers crowd towards zero.</p>";
           h += '<p><button type="button" class="term" popovertarget="t-spread">Typical spread</button>, in the units of your numbers:</p><ul>';
           shares.forEach(function(s) {
-            h += "<li>" + esc(s.name) + ": about <b>" + short(Math.sqrt(s.spread.median)) + "</b> (" + short(Math.sqrt(s.spread.meLo)) + " to " + short(Math.sqrt(s.spread.meHi)) + ")</li>";
+            h += "<li>" + esc(s.means || s.name) + ": about <b>" + short(Math.sqrt(s.spread.median)) + "</b> (" + short(Math.sqrt(s.spread.meLo)) + " to " + short(Math.sqrt(s.spread.meHi)) + ")</li>";
           });
           return h + "</ul>";
         }

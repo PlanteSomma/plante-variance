@@ -83,7 +83,7 @@ test("unequal-group method agrees with Proposition 1 when sizes are equal", () =
 });
 
 test("at least two groups must have repeats, as the paper requires", () => {
-  assert.throws(() => c.computeOneRaw(c.parseOneRaw("A 1 2\nB 3\nC 4")), /At least 2 groups/);
+  assert.throws(() => c.computeOneRaw(c.parseOneRaw("A 1 2\nB 3\nC 4")), /At least 2 groups need/);
   assert.doesNotThrow(() => c.computeOneRaw(c.parseOneRaw("A 1 2\nB 3 5\nC 4")));
 });
 
@@ -135,4 +135,12 @@ test("a main source is named only when its whole range is above half", () => {
   assert.equal(says(c.computeOneRaw(c.parseOneRaw(UNEVEN))), "groups");
   assert.equal(says(c.oneFromSummary(30, 10, 1, 1, 0)), "repeats");
   assert.equal(says(DYE), "too early");
+});
+
+test("names with spaces work when pasted from a spreadsheet", () => {
+  const g = c.parseOneRaw("Batch 1\t10.1\t9.8\nBatch 2\t12.2\t11.9");
+  assert.deepEqual(g.map((x) => [x.label, x.values]), [["Batch 1", [10.1, 9.8]], ["Batch 2", [12.2, 11.9]]]);
+  assert.throws(() => c.parseOneRaw("Batch 1 10.1 9.8\nBatch 2 12.2 11.9"), /Batch1 and Batch2/);
+  const p = c.parseTwoRaw("Cookie 1\tAna\t10\nCookie 1\tAna\t11\nCookie 1\tBen\t13\nCookie 1\tBen\t12\nCookie 2\tAna\t15\nCookie 2\tAna\t17\nCookie 2\tBen\t16\nCookie 2\tBen\t19");
+  assert.deepEqual([p.Alevels, p.Blevels], [["Cookie 1", "Cookie 2"], ["Ana", "Ben"]]);
 });
