@@ -2940,7 +2940,7 @@ html{background:var(--tk-bg)}</style><script>(() => {
           });
           const cellsList = [];
           cells.forEach(function(c) {
-            cellsList.push({ a: c.a, b: c.b, mean: c.mean, n: c.n });
+            cellsList.push({ a: c.a, b: c.b, mean: c.mean, n: c.n, values: c.values });
           });
           const grand = sum / total;
           const meanA = {}, meanB = {};
@@ -3248,31 +3248,31 @@ html{background:var(--tk-bg)}</style><script>(() => {
           const v = (S / chiQ - Eprev) / coeff;
           return v > 0 ? v : 0;
         }
-        function makeOneDefs(p, withGauge) {
+        function makeOneDefs(p) {
           return [
             {
               key: "sigmaW",
-              label: "Wiggle inside a group — repeats of the same group (σ²W(B))",
+              label: "Differences between repeats in a group (σ²W(B))",
               kind: "variance"
             },
             {
               key: "sigmaB",
-              label: "Wiggle between groups — groups really differing (σ²B)",
+              label: "Differences between groups (σ²B)",
               kind: "variance"
             },
             {
               key: "lambda",
-              label: "Comparison: between ÷ inside (λ² = σ²B / σ²W(B))",
+              label: "Groups ÷ repeats (λ² = σ²B / σ²W(B))",
               kind: "ratio"
             },
             {
               key: "total",
-              label: "Total wiggle (between + inside)",
+              label: "Total variance (groups + repeats)",
               kind: "variance"
             },
             {
               key: "icc",
-              label: "Share of total wiggle due to groups",
+              label: "Groups’ share of the total",
               kind: "proportion"
             },
             { key: "mu", label: "Overall average (μ)", kind: "mean" }
@@ -3283,31 +3283,31 @@ html{background:var(--tk-bg)}</style><script>(() => {
           return [
             {
               key: "sigmaA",
-              label: "Wiggle due to " + An + " (σ²A)",
+              label: "Differences from " + An + " (σ²A)",
               kind: "variance",
               group: "main"
             },
             {
               key: "sigmaB",
-              label: "Wiggle due to " + Bn + " (σ²B)",
+              label: "Differences from " + Bn + " (σ²B)",
               kind: "variance",
               group: "main"
             },
             {
               key: "sigmaAB",
-              label: "Extra wiggle when the two combine (σ²AB)",
+              label: "Extra differences when the two combine (σ²AB)",
               kind: "variance",
               group: "main"
             },
             {
               key: "sigmaW",
-              label: "Wiggle of repeats — same combination measured again (σ²W(AB))",
+              label: "Differences between repeats (σ²W(AB))",
               kind: "variance",
               group: "main"
             },
             {
               key: "total",
-              label: "Total wiggle (everything added up)",
+              label: "Total variance",
               kind: "variance",
               group: "main"
             },
@@ -3338,31 +3338,31 @@ html{background:var(--tk-bg)}</style><script>(() => {
             { key: "mu", label: "Overall average (μ)", kind: "mean", group: "main" },
             {
               key: "gammaM",
-              label: "Wiggle added by measuring itself (γM: second factor + combination + repeats)",
+              label: "Variance added by the measuring (γM: second factor + combination + repeats)",
               kind: "variance",
               group: "gauge"
             },
             {
               key: "gammaR",
-              label: "Real differences ÷ measuring wiggle (γR = γP / γM)",
+              label: "Real differences ÷ measuring (γR = γP / γM)",
               kind: "ratio",
               group: "gauge"
             },
             {
               key: "rhoP",
-              label: "Share due to the things measured (ρP)",
+              label: "Share from the things measured (ρP)",
               kind: "proportion",
               group: "gauge"
             },
             {
               key: "rhoM",
-              label: "Share due to measuring (ρM)",
+              label: "Share from the measuring (ρM)",
               kind: "proportion",
               group: "gauge"
             },
             {
               key: "ndc",
-              label: "How many distinct levels you can tell apart (√2·√γR)",
+              label: "Signal-to-noise ratio, or levels you can tell apart (√(2γR))",
               kind: "ratio",
               group: "gauge"
             },
@@ -3374,14 +3374,14 @@ html{background:var(--tk-bg)}</style><script>(() => {
             },
             {
               key: "ptr",
-              label: "Measuring wiggle vs allowed tolerance (precision-to-tolerance)",
+              label: "Precision-to-tolerance ratio (k√γM ÷ tolerance)",
               kind: "ratio",
               group: "gauge",
               needsTol: true
             },
             {
               key: "cp",
-              label: "Capability vs tolerance (process capability)",
+              label: "Capability ratio, as in the paper’s Table 4 (tolerance ÷ k√γM)",
               kind: "ratio",
               group: "gauge",
               needsTol: true
@@ -3518,16 +3518,31 @@ html{background:var(--tk-bg)}</style><script>(() => {
             hpdHi: sorted[bestI + loI - 1]
           };
         }
+        /* Do the answers pile up at zero? Compares equal slices from zero to 1.5 medians.
+           The paper reads a peak away from zero as a clue, not a test, and so do we. */
+        function pilesAtZero(store, median) {
+          const n = 12, hi = median * 1.5, counts = new Array(n).fill(0);
+          for (const v of store) if (v < hi) counts[Math.floor(v / hi * n)]++;
+          return counts[0] === Math.max.apply(null, counts);
+        }
+        /* the share left over when st is a share of the whole */
+        function restOf(st) {
+          return { median: 1 - st.median, meLo: 1 - st.meHi, meHi: 1 - st.meLo };
+        }
+        /* Name a main source only when its whole range lies above half. This is the
+           app's own wording rule, not part of the paper. */
+        function mainSource(shares) {
+          const lead = shares.slice().sort(function(a, b) {
+            return b.st.median - a.st.median;
+          })[0];
+          return { lead: lead, sure: lead.st.meLo > 0.5 };
+        }
         function histInfo(def, st, store) {
           const sorted = st.sorted;
           let lo = (def.kind === "mean") ? quantileSorted(sorted, 0.001) : 0;
-          let hi = quantileSorted(sorted, 0.999);
-          if (!(hi > lo)) {
-            hi = quantileSorted(sorted, 0.9995);
-          }
-          if (!(hi > lo)) {
-            hi = lo + Math.abs(lo) * 0.1 || 1;
-          }
+          /* stop just past the reported range, so a long tail cannot flatten the picture */
+          let hi = def.kind === "mean" ? quantileSorted(sorted, 0.999) : Math.min(sorted[sorted.length - 1], st.meHi * 1.15);
+          if (!(hi > lo)) hi = lo + Math.abs(lo) * 0.1 || 1;
           const bins = 44, counts = new Float64Array(bins);
           let below = 0, above = 0;
           for (let i = 0; i < store.length; i++) {
@@ -3545,14 +3560,12 @@ html{background:var(--tk-bg)}</style><script>(() => {
             max = counts[i];
             modeI = i;
           }
-          const bw = (hi - lo) / (hi - lo) * (hi - lo) / bins;
           return {
             lo: lo,
             hi: hi,
             counts: counts,
             max: max,
             modeCenter: lo + (modeI + 0.5) * ((hi - lo) / bins),
-            modeIsFirst: (modeI === 0),
             below: below,
             above: above
           };
