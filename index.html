@@ -46,7 +46,7 @@
       .dedication { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 18px; font-style: italic; max-width: 34em; }
       .soft { color: var(--soft); }
       .small { font-size: 14px; }
-      .panel { background: var(--surface); border-radius: 20px; padding: 18px 16px; margin: 0 0 14px; }
+      .panel { scroll-margin-top: 12px; background: var(--surface); border-radius: 20px; padding: 18px 16px; margin: 0 0 14px; }
       .row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
       .primary, .plain, .chip { min-height: 48px; border-radius: 24px; padding: 10px 20px; }
       .primary { background: var(--blue); color: var(--on-blue); border: 0; font-weight: 600; width: 100%; }
@@ -79,6 +79,8 @@
 
       .dots circle { fill: var(--blue); fill-opacity: .65; } .dots text, .hist text { fill: var(--soft); font-size: 11px; }
       .dots .mean { stroke: var(--text); stroke-width: 2.5; } .dots .axis { stroke: var(--line); }
+      .dots .overall { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 3; } .dots text.strong { fill: var(--text); font-weight: 600; }
+      #introPicture { max-width: 440px; margin: 0 0 12px; }
       .hist rect { fill: var(--blue); opacity: .8; } .hist .mark { stroke: var(--text); stroke-width: 2; } .hist .axis { stroke: var(--line); }
 
       .track { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin: 14px 0 6px; }
@@ -142,8 +144,12 @@
       <p class="eyebrow"><strong>In honour of Dr. André Plante</strong>Based on <a href="https://doi.org/10.1002/cjs.70051" target="_blank" rel="noopener">Plante &amp; Plante (2026), <cite>Canadian Journal of Statistics</cite></a></p>
       <header id="hero">
         <h1>How much does each thing mess up your measurements?</h1>
-        <p class="simple-only">Weigh some cookies and the numbers wiggle. Part of the wiggle is <b>between batches</b>: one whole batch came out heavier. Part is <b>inside each batch</b>: no two cookies are quite the same.</p>
-        <p class="simple-only">This page shows how much comes from each, so you know where to look first. If you need more numbers to be sure, it tells you.</p>
+        <div class="simple-only">
+          <p>Say you weigh cookies from three batches. The average is 12 grams, yet no cookie weighs exactly 12. Why do they miss?</p>
+          <div id="introPicture"></div>
+          <p>There are two reasons. Part of the difference is <b>between batches</b>: a whole batch came out light or heavy. Part is <b>inside each batch</b>: cookies from the same tray still differ.</p>
+          <p>This page takes your numbers and shows how much comes from each, so you know where to look first. If you need more numbers to be sure, it tells you.</p>
+        </div>
         <p class="tech-only">Non-negative Gaussian estimation of variance components: one-way, balanced or unbalanced, and balanced two-way crossed random effects models.</p>
         <label class="check"><input type="checkbox" id="simpleMode" data-save checked> <span>Use simple words <span class="soft small">Turn off for the technical view</span></span></label>
       </header>
@@ -162,7 +168,7 @@
           </button>
         </div>
         <div class="row simple-only">
-          <button type="button" class="primary" id="toStep2Btn">Next: add numbers</button>
+          <button type="button" class="primary" data-go="2">Next: add numbers</button>
           <button type="button" class="plain" id="heroRunBtn">Just show me an example</button>
         </div>
       </section>
@@ -225,7 +231,6 @@ Cookie1 Ben 12.1</pre>
         <p class="error" id="dataError" role="alert"></p>
         <div class="row simple-only" style="margin-top:14px">
           <button type="button" class="primary" id="toStep3Btn">Next: check them</button>
-          <button type="button" class="plain" data-go="1">Back</button>
         </div>
       </section>
 
@@ -261,19 +266,20 @@ Cookie1 Ben 12.1</pre>
         <div class="row" style="margin-top:14px">
           <button type="button" class="primary" id="runBtn">Yes, show me the answer</button>
           <button type="button" class="plain" id="cancelBtn" hidden>Stop</button>
-          <button type="button" class="plain simple-only" data-go="2">No, go back and fix it</button>
+          <button type="button" class="plain" data-go="2">No, fix my numbers</button>
         </div>
         <div id="progressWrap" hidden><div class="track"><div class="fill" id="progressFill"></div></div><p class="small soft" id="progressText"></p></div>
         <p class="error" id="formError" role="alert"></p>
       </section>
 
-      <section class="panel" id="resultsSection" data-n="4" hidden>
+      <section class="panel" id="resultsSection" data-n="4">
         <p class="note" id="staleNote" role="status" hidden>You changed something after this answer was worked out. Run it again to update it.</p>
         <p class="soft small">Where do the differences come from?</p>
-        <div id="answer"></div>
+        <div id="answer"><h2 tabindex="-1">Your answer</h2><p class="soft">It will appear here once you have checked your numbers.</p></div>
+        <div id="answerMore" hidden>
         <div class="row">
           <button type="button" class="primary" id="copyBtn">Copy the full report</button>
-          <button type="button" class="plain simple-only" data-go="2">Change my numbers</button>
+          <button type="button" class="plain" data-go="2">Change my numbers</button>
         </div>
         <details id="detailsBox" style="margin-top:14px">
           <summary>Show me the details</summary>
@@ -295,6 +301,7 @@ Cookie1 Ben 12.1</pre>
             <button type="button" class="plain" id="csvBtn">Download every simulated answer (CSV)</button>
           </div>
         </details>
+        </div>
       </section>
       <p class="status small" id="statusLine" role="status"></p>
 
@@ -1322,7 +1329,7 @@ Cookie1 Ben 12.1</pre>
         const all = function(sel) {
           return Array.from(document.querySelectorAll(sel));
         };
-        let mode = "oneway", kind = "raw", step = 1;
+        let mode = "oneway", kind = "raw";
         let appLevel = 95, appDraws = 30000;
         let running = false, cancelled = false;
         let last = null, ranWith = null;
@@ -1412,7 +1419,7 @@ Cookie1 Ben 12.1</pre>
         };
 
         /* every measurement as a dot, one row per group, with a bar at the group's average */
-        function dotSVG(rows) {
+        function dotSVG(rows, average) {
           if (!rows || rows.length > 14) return "";
           let lo = Infinity, hi = -Infinity;
           rows.forEach(function(r) {
@@ -1421,11 +1428,11 @@ Cookie1 Ben 12.1</pre>
               hi = Math.max(hi, v);
             });
           });
-          const W = 340, left = 96, right = 326, rowH = 26, H = rows.length * rowH + 26;
+          const W = 340, left = 96, right = 326, rowH = 26, H = rows.length * rowH + 26, bottom = rows.length * rowH + 4;
           const x = function(v) {
             return (left + (v - lo) / (hi - lo || 1) * (right - left)).toFixed(1);
           };
-          let s = '<svg class="dots" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Each measurement as a dot, one row per group. The table below has the averages.">';
+          let s = '<svg class="dots" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Each measurement as a dot, one row per group, around the overall average of ' + esc(fmt(average)) + '">';
           rows.forEach(function(r, i) {
             const y = i * rowH + 14, label = r.label.length > 15 ? r.label.slice(0, 14) + "…" : r.label;
             s += '<text x="0" y="' + (y + 4) + '">' + esc(label) + '</text><line class="axis" x1="' + left + '" x2="' + right + '" y1="' + y + '" y2="' + y + '"/>';
@@ -1434,6 +1441,9 @@ Cookie1 Ben 12.1</pre>
             });
             s += '<line class="mean" x1="' + x(r.mean) + '" x2="' + x(r.mean) + '" y1="' + (y - 10) + '" y2="' + (y + 10) + '"/>';
           });
+          const mid = Number(x(average));
+          s += '<line class="overall" x1="' + mid + '" x2="' + mid + '" y1="0" y2="' + bottom + '"/>';
+          if (mid > left + 60 && mid < right - 60) s += '<text x="' + mid + '" y="' + (H - 4) + '" text-anchor="middle" class="strong">average ' + esc(fmt(average)) + "</text>";
           return s + '<text x="' + left + '" y="' + (H - 4) + '">' + esc(fmt(lo)) + '</text><text x="' + right + '" y="' + (H - 4) + '" text-anchor="end">' + esc(fmt(hi)) + "</text></svg>";
         }
         function histSVG(def, st, h) {
@@ -1465,7 +1475,7 @@ Cookie1 Ben 12.1</pre>
             return { label: c.a + " " + c.b, values: c.values, mean: c.mean };
           });
           if (rows) {
-            h += dotSVG(rows) + '<p class="small soft">Each dot is one measurement. The upright bar is the average.</p>';
+            h += dotSVG(rows, p.grandMean) + '<p class="small soft">Each dot is one measurement. The short bar is its group’s average. The dashed line is the overall average.</p>';
             h += "<details><summary>See the averages</summary><div>" + table(["Group", "#How many", "#Average"], rows.map(function(r) {
               return [esc(r.label), r.values.length, fmt(r.mean)];
             })) + "</div></details>";
@@ -1687,6 +1697,7 @@ Cookie1 Ben 12.1</pre>
           $("problemBox").innerHTML = comparisonHTML(p, S, r.ri, r.pct);
           $("anovaWrap").innerHTML = anovaHTML(p);
           $("detailsBox").open = !isSimple();
+          $("answerMore").hidden = false;
           last = r;
         }
 
@@ -1711,7 +1722,7 @@ Cookie1 Ben 12.1</pre>
           if (running) return;
           $("formError").textContent = "";
           const p = updatePreview();
-          if (!p) return setStep(2);
+          if (!p) return goTo(2);
           const tol = parseTol(), N = appDraws, signature = inputSignature();
           const seed = parseInt($("seedInput").value, 10) || 20261221;
           const gauge = p.design === "twoway" && $("gaugeOn").checked;
@@ -1748,7 +1759,7 @@ Cookie1 Ben 12.1</pre>
           running = false;
           $("cancelBtn").hidden = $("progressWrap").hidden = true;
           updatePreview();
-          if (ok) setStep(4);
+          if (ok) goTo(4);
           else if (cancelled) say("Stopped.");
         }
 
@@ -1756,22 +1767,14 @@ Cookie1 Ben 12.1</pre>
         function applyView() {
           const simple = isSimple();
           document.body.classList.toggle("technical", !simple);
-          all("[data-n]").forEach(function(el) {
-            const n = Number(el.dataset.n);
-            el.hidden = (simple && n !== step) || (n === 4 && !last);
-          });
-          $("hero").hidden = simple && step > 1;
-          $("help").hidden = simple && (step === 2 || step === 3);
           $("moreOptions").open = !simple;
           $("runBtn").textContent = simple ? "Yes, show me the answer" : "Run";
         }
-        function setStep(n) {
-          step = n;
-          applyView();
-          const section = document.querySelector('[data-n="' + n + '"]'), title = section.querySelector("h2");
-          if (isSimple()) window.scrollTo(0, 0);
-          else section.scrollIntoView({ block: "start" });
-          if (title) title.focus({ preventScroll: true });
+        /* the page is one scroll: every button just moves to the next part */
+        function goTo(n) {
+          const section = document.querySelector('[data-n="' + n + '"]');
+          section.scrollIntoView({ block: "start" });
+          section.querySelector("h2").focus({ preventScroll: true });
         }
         function applyForm() {
           const one = mode === "oneway", raw = kind === "raw";
@@ -1838,7 +1841,7 @@ Cookie1 Ben 12.1</pre>
             b.textContent = x.name;
             b.addEventListener("click", function() {
               loadExample(x);
-              if (isSimple()) setStep(3);
+              goTo(3);
             });
             return b;
           }));
@@ -1933,28 +1936,24 @@ Cookie1 Ben 12.1</pre>
         $("gaugeOn").addEventListener("change", applyForm);
         all("[data-go]").forEach(function(b) {
           b.addEventListener("click", function() {
-            setStep(Number(b.dataset.go));
+            goTo(Number(b.dataset.go));
           });
         });
-        click("toStep2Btn", function() {
-          setStep(2);
-        });
         click("toStep3Btn", function() {
-          if (updatePreview()) return setStep(3);
+          if (updatePreview()) return goTo(3);
           if (!$("dataError").textContent) $("dataError").textContent = "Add some numbers first, or try an example.";
         });
         click("heroRunBtn", function() {
           loadExample(EXAMPLES.find(function(x) {
             return x.mode === mode && x.simple;
           }));
-          setStep(3);
+          goTo(3);
         });
         click("runBtn", runSimulation);
         click("cancelBtn", function() {
           cancelled = true;
         });
         $("simpleMode").addEventListener("change", function() {
-          if (step === 4 && !last) step = 1;
           $("detailsBox").open = !isSimple();
           applyView();
         });
@@ -2010,6 +2009,11 @@ Cookie1 Ben 12.1</pre>
         });
 
         (async function() {
+          $("introPicture").innerHTML = dotSVG([
+            { label: "Batch 1", values: [10.6, 11, 11.3], mean: 32.9 / 3 },
+            { label: "Batch 2", values: [11.7, 12.1, 12.3], mean: 36.1 / 3 },
+            { label: "Batch 3", values: [12.6, 13, 13.4], mean: 13 }
+          ], 12);
           await loadState();
           applyForm();
           applyView();

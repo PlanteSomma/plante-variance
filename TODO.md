@@ -6,11 +6,23 @@
 ## In Progress
 
 - [ ] **Clearer for everyone**: people try the new page
-  - [x] One step per screen, with a dot picture of the data
+  - [x] One continuous page, with a dot picture of the data
   - [x] One sentence, one bar, one next step
   - [x] Say "too early to tell" when the range allows either answer
   - [ ] Izzy reviews the wording
   - [ ] Two people without statistics training try it unaided
+
+## TODO
+
+- [ ] **Publish**: the page first, then the package
+  - [x] GitHub Pages workflow, which serves only `index.html`
+  - [x] Python package builds and passes the paper's tables
+  - [ ] Choose the repository, the licence and the package name
+  - [ ] Turn on GitHub Pages, set to GitHub Actions
+  - [ ] Register trusted publishing on PyPI, then publish 0.1.0
+- [ ] **Outside review**: Dr. Yogendra Chaubey
+  - [ ] Write the one-page review note
+  - [ ] Send it with the page and the paper
 
 ## Backlog
 
