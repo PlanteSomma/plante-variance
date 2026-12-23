@@ -28,3 +28,8 @@ Data stays on the device.
 
 The tests read the code between the `core:start` and `core:end` comments in
 `index.html`, so they always test what ships.
+
+## Licence
+
+GNU Affero General Public License, version 3 or later. See `LICENSE`. If you
+share a changed version, or run one as an online service, share its source too.

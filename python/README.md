@@ -64,3 +64,5 @@ two_way_summary(a=10, b=3, repeats=3, ms_a=437.328, ms_b=19.633, ms_ab=2.695, ms
 
 This is an independent implementation, not the authors' own program. Its tests
 compare it with the paper's Tables 2, 3 and 5.
+
+Licence: AGPL-3.0-or-later.

@@ -17,12 +17,13 @@
 - [ ] **Publish**: the page first, then the package
   - [x] GitHub Pages workflow, which serves only `index.html`
   - [x] Python package builds and passes the paper's tables
-  - [ ] Choose the repository, the licence and the package name
+  - [x] Choose the repository, the licence and the package name
+  - [ ] Create `PlanteSomma/plante-variance` and push
   - [ ] Turn on GitHub Pages, set to GitHub Actions
   - [ ] Register trusted publishing on PyPI, then publish 0.1.0
 - [ ] **Outside review**: Dr. Yogendra Chaubey
-  - [ ] Write the one-page review note
-  - [ ] Send it with the page and the paper
+  - [x] Send the questions and a link to the review copy
+  - [ ] Act on the reply
 
 ## Backlog
 

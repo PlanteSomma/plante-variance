@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Non-negative Gaussian estimation of variance components, after Plante and Plante (2026)"
 readme = "README.md"
 license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "scipy>=1.10"]
 keywords = ["variance components", "random effects", "gauge R&R", "margin of error", "statistics"]
@@ -20,6 +21,7 @@ classifiers = [
 
 [project.urls]
 Paper = "https://doi.org/10.1002/cjs.70051"
+Source = "https://github.com/PlanteSomma/plante-variance"
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.4.0"]
