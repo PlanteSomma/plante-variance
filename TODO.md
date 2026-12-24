@@ -9,6 +9,7 @@
   - [x] One continuous page, with a dot picture of the data
   - [x] One sentence, one bar, one next step
   - [x] Say "too early to tell" when the range allows either answer
+  - [x] End each answer with its limit: where, not why (from Izzy's story review)
   - [ ] Izzy reviews the wording
   - [ ] Two people without statistics training try it unaided
 
