@@ -1,5 +1,15 @@
 # plante-variance
 
+> **Trial version, under review.** The results match the paper's tables that we
+> checked, but an outside statistician is still reviewing the method and the
+> wording. Please wait for 0.1.0 before you rely on it for published work.
+
+```sh
+pip install plante-variance
+```
+
+Try the same method in your browser: [sage.education/variance](https://sage.education/variance/).
+
 Where does the variation in your measurements come from, and how sure can you be?
 
 This package estimates variance components that are never negative, with a
