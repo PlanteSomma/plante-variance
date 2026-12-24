@@ -1,0 +1,4391 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root {
+  color-scheme: light dark;
+  --tk-bg: #f7f7f5;
+  --tk-surface: #ffffff;
+  --tk-surface-2: #f0efec;
+  --tk-fg: #1d1d1b;
+  --tk-muted: #6e6d68;
+  --tk-border: #dedcd6;
+  --tk-accent: #bc5736;
+  --tk-accent-fg: #ffffff;
+  --tk-danger: #c2410c;
+  --tk-success: #15803d;
+  --tk-radius: 12px;
+  --tk-border-width: 1px;
+  --tk-shadow: none;
+  --tk-font-display: var(--tk-font);
+  --tk-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --tk-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tk-bg: #1a1a18;
+    --tk-surface: #242422;
+    --tk-surface-2: #2e2e2b;
+    --tk-fg: #ecebe6;
+    --tk-muted: #9c9a92;
+    --tk-border: #3a3936;
+    --tk-accent: #d97757;
+    --tk-accent-fg: #1a1a18;
+    --tk-danger: #f87171;
+    --tk-success: #4ade80;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: transparent; }
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  font: 15px/1.5 var(--tk-font);
+  color: var(--tk-fg);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+/* Ready-made building blocks for generated apps. Only theme tokens are used,
+   so every theme and light/dark mode applies. Documented in core/prompts/system.md. */
+.tk-app { width: min(100%, 720px); display: flex; flex-direction: column; gap: 16px; margin: auto; }
+.tk-app.wide { width: 100%; max-width: none; }
+.tk-row { display: flex; align-items: center; gap: 8px; }
+.tk-col { display: flex; flex-direction: column; gap: 8px; }
+.tk-wrap { flex-wrap: wrap; }
+.tk-grow { flex: 1 1 0; min-width: 0; }
+.tk-end { margin-left: auto; }
+.tk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--w, 140px), 1fr)); gap: 8px; }
+.tk-title { margin: 0; font: 600 1.4em/1.2 var(--tk-font-display); }
+.tk-muted { color: var(--tk-muted); }
+.tk-hint { color: var(--tk-muted); font-size: 0.85em; }
+.tk-mono { font-family: var(--tk-mono); }
+.tk-big { font: 600 2.4em/1.1 var(--tk-font-display); font-variant-numeric: tabular-nums; }
+.tk-empty { color: var(--tk-muted); text-align: center; padding: 32px 16px; }
+.tk-err { color: var(--tk-danger); font-size: 0.9em; }
+.tk-ok { color: var(--tk-success); }
+.tk-card {
+  background: var(--tk-surface); border: var(--tk-border-width) solid var(--tk-border);
+  border-radius: var(--tk-radius); box-shadow: var(--tk-shadow); padding: 16px;
+}
+.tk-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 14px; cursor: pointer; user-select: none;
+  background: var(--tk-surface); color: var(--tk-fg);
+  border: var(--tk-border-width) solid var(--tk-border); border-radius: var(--tk-radius);
+}
+.tk-btn:hover { background: var(--tk-surface-2); }
+.tk-btn:active { transform: translateY(1px); }
+.tk-btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+.tk-btn.primary { background: var(--tk-accent); color: var(--tk-accent-fg); border-color: var(--tk-accent); }
+.tk-btn.primary:hover { filter: brightness(1.08); }
+.tk-btn.danger { color: var(--tk-danger); }
+.tk-btn.ghost { background: transparent; border-color: transparent; }
+.tk-btn.ghost:hover { background: var(--tk-surface-2); }
+.tk-btn.icon { padding: 8px; min-width: 2.2em; }
+.tk-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; cursor: pointer;
+  background: var(--tk-surface-2); color: var(--tk-fg); font-size: 0.9em;
+  border: var(--tk-border-width) solid var(--tk-border); border-radius: 999px;
+}
+.tk-chip:hover { border-color: var(--tk-accent); }
+.tk-chip.on { background: var(--tk-accent); color: var(--tk-accent-fg); border-color: var(--tk-accent); }
+.tk-input {
+  width: 100%; padding: 8px 12px; background: var(--tk-surface); color: var(--tk-fg);
+  border: var(--tk-border-width) solid var(--tk-border); border-radius: var(--tk-radius);
+}
+.tk-input:focus { outline: 2px solid var(--tk-accent); outline-offset: -1px; }
+textarea.tk-input { resize: vertical; min-height: 5em; }
+.tk-field { display: flex; flex-direction: column; gap: 4px; }
+.tk-field > label { font-size: 0.85em; color: var(--tk-muted); }
+.tk-table { width: 100%; border-collapse: collapse; }
+.tk-table th, .tk-table td { padding: 8px 10px; text-align: left; border-bottom: var(--tk-border-width) solid var(--tk-border); }
+.tk-table th { color: var(--tk-muted); font-weight: 500; font-size: 0.85em; }
+.tk-table tbody tr:hover { background: var(--tk-surface-2); }
+.tk-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.tk-list > * { padding: 8px 10px; border-radius: var(--tk-radius); cursor: pointer; }
+.tk-list > *:hover { background: var(--tk-surface-2); }
+.tk-list > .on { background: var(--tk-surface-2); box-shadow: inset 3px 0 0 var(--tk-accent); }
+.tk-overlay {
+  position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: rgba(0, 0, 0, 0.45);
+}
+.tk-overlay > .tk-card { width: min(100%, 440px); max-height: 100%; overflow: auto; }
+.tk-toast {
+  position: fixed; left: 50%; bottom: 20px; z-index: 60; transform: translateX(-50%);
+  padding: 8px 16px; background: var(--tk-fg); color: var(--tk-bg); border-radius: var(--tk-radius);
+  font-size: 0.9em; pointer-events: none;
+}
+
+html{background:var(--tk-bg)}</style><script>(() => {
+  "use strict";
+  // Small helpers every generated app tends to rewrite. Exposed as window.tk.
+  // Works without the bridge (exported pages): storage falls back to localStorage.
+  const bridge = window.tinker;
+  const report = (err, where) => {
+    try {
+      bridge ? bridge.reportError(err, where) : console.error(where || "", err);
+    } catch {}
+  };
+
+  // tk.synth: General MIDI instruments played from the SoundFont the person chose in
+  // /soundfonts (src/soundfonts.rs). The synthesizer and the font load on first use.
+  // A saved page (no bridge) carries the built-in font and loads the synthesizer from a CDN.
+  const synth = (() => {
+    const STANDALONE = {
+      module: "https://esm.sh/spessasynth_lib@4.3.14",
+      worklet: "https://cdn.jsdelivr.net/npm/spessasynth_lib@4.3.14/dist/spessasynth_processor.min.js",
+    };
+    const NAMES = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
+    let ctx, out, lib, engine, info, loading, song;
+    const queue = [];
+
+    /** 60, "C4", "F#3", "Bb5" -> a MIDI note number (C4 = 60). */
+    const midi = (n) => {
+      if (typeof n === "number") return Math.round(n);
+      const m = /^([a-g])([#b]?)(-?\d)$/i.exec(String(n).trim());
+      if (!m) throw new Error(`Not a note: ${n}. Use a MIDI number or a name like "C4" or "F#3".`);
+      return (Number(m[3]) + 1) * 12 + NAMES[m[1].toLowerCase()] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0);
+    };
+    const context = () => {
+      if (!ctx) {
+        ctx = new AudioContext({ latencyHint: "interactive" });
+        out = ctx.createGain();
+        out.gain.value = 0.8;
+        out.connect(ctx.destination);
+      }
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    };
+    // Browsers start audio only after a user action: resume on the first one.
+    for (const type of ["pointerdown", "keydown", "touchstart"])
+      addEventListener(type, () => ctx?.state === "suspended" && ctx.resume().catch(() => {}), { capture: true, passive: true });
+
+    const fontInfo = async () => {
+      if (bridge) return bridge.soundfont();
+      if (!window.__tkSoundfont) throw new Error("This page has no SoundFont to play.");
+      return { ...STANDALONE, ...window.__tkSoundfont };
+    };
+    const fontBytes = async (url) => {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error("Could not load the SoundFont.");
+      return r.arrayBuffer();
+    };
+    const script = (src) =>
+      new Promise((ok, fail) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = ok;
+        s.onerror = () => fail(new Error("Could not load the synthesizer."));
+        document.head.append(s);
+      });
+    const load = () =>
+      (loading ||= (async () => {
+        context();
+        info = await fontInfo();
+        lib = window.SpessaSynth || (info.module ? await import(info.module) : (await script(info.synth), window.SpessaSynth));
+        const [, bytes] = await Promise.all([ctx.audioWorklet.addModule(info.worklet), fontBytes(info.url)]);
+        const s = new lib.WorkletSynthesizer(ctx);
+        s.connect(out);
+        await s.isReady;
+        await s.soundBankManager.addSoundBank(bytes, "main");
+        engine = s;
+        for (const fn of queue.splice(0)) fn(s);
+        return s;
+      })().catch((e) => {
+        loading = null;
+        queue.length = 0;
+        report(e, "load the instruments");
+        throw e;
+      }));
+    // Calls made before the synthesizer is ready wait for it.
+    const send = (fn) => (engine ? fn(engine) : (queue.push(fn), load().catch(() => {})));
+    const at = (time) => (time == null ? undefined : { time });
+
+    // The person picked another font in /soundfonts: swap it in under the running app.
+    addEventListener("message", (e) => {
+      if (e.source !== parent || e.data?.__tenkts !== "soundfont" || !engine) return;
+      fontInfo()
+        .then(async (next) => {
+          if (next.url === info.url) return;
+          await engine.soundBankManager.addSoundBank(await fontBytes(next.url), "main");
+          info = next;
+        })
+        .catch((err) => report(err, "switch the SoundFont"));
+    });
+
+    const bytesOf = (data) => {
+      if (data instanceof ArrayBuffer) return data;
+      if (ArrayBuffer.isView(data)) return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
+      if (typeof data === "string") return Uint8Array.from(atob(data.replace(/^data:[^,]*,/, "")), (c) => c.charCodeAt(0)).buffer;
+      throw new Error("playMidi takes the bytes of a .mid file: an ArrayBuffer, a Uint8Array or base64.");
+    };
+
+    return Object.freeze({
+      /** Load the synthesizer and the font; call it at startup or on the first user action. */
+      ready: () => load().then(() => undefined),
+      /** The AudioContext the instruments play in (for scheduling with ctx.currentTime). */
+      get ctx() {
+        return context();
+      },
+      /** Its current time in seconds (0 before any sound). */
+      now: () => (ctx ? ctx.currentTime : 0),
+      /** The master gain node: connect it to an AnalyserNode or a MediaStreamDestination. */
+      get output() {
+        context();
+        return out;
+      },
+      /** The font playing: {name, author, license, license_url, homepage}, once loaded. */
+      get font() {
+        return info ? { name: info.name, author: info.author, license: info.license, license_url: info.license_url, homepage: info.homepage } : null;
+      },
+      midi,
+      /**
+       * Play a MIDI keyboard (or every connected input) through the SoundFont: notes, controllers,
+       * program changes and pitch bend. Call it from a user action; the user is asked once.
+       * `input` is a MIDIInput, its id or part of its name. Answers {stop(), inputs}.
+       */
+      async connectMidi(input) {
+        if (!navigator.requestMIDIAccess) throw new Error("MIDI is not available here.");
+        const [access] = await Promise.all([navigator.requestMIDIAccess(), load()]);
+        const wanted = (p) =>
+          input == null || p === input || p.id === input || (typeof input === "string" && p.name.toLowerCase().includes(input.toLowerCase()));
+        const bound = new Set();
+        const onMessage = (e) => {
+          const [status, a = 0, b = 0] = e.data;
+          const ch = status & 15;
+          switch (status & 0xf0) {
+            case 0x90:
+              if (b > 0) return send((s) => s.noteOn(ch, a, b, at()));
+            case 0x80:
+              return send((s) => s.noteOff(ch, a, at()));
+            case 0xb0:
+              return send((s) => s.controllerChange(ch, a, b, at()));
+            case 0xc0:
+              return send((s) => s.programChange(ch, a, at()));
+            case 0xe0:
+              return send((s) => s.pitchWheel(ch, (b << 7) | a, at()));
+          }
+        };
+        const bind = () => {
+          for (const p of access.inputs.values()) {
+            if (!bound.has(p) && wanted(p)) {
+              bound.add(p);
+              p.addEventListener("midimessage", onMessage);
+            }
+          }
+        };
+        access.addEventListener("statechange", bind);
+        bind();
+        return {
+          get inputs() {
+            return [...bound].map((p) => p.name);
+          },
+          stop() {
+            access.removeEventListener("statechange", bind);
+            for (const p of bound) p.removeEventListener("midimessage", onMessage);
+            bound.clear();
+          },
+        };
+      },
+      /** Choose the General MIDI instrument (0-127) of a channel (0-15). Channel 9 is drums. */
+      program: (ch, program, time) => send((s) => s.programChange(ch, program, at(time))),
+      noteOn(ch, note, velocity = 100, time) {
+        const n = midi(note);
+        send((s) => s.noteOn(ch, n, velocity, at(time)));
+      },
+      noteOff(ch, note, time) {
+        const n = midi(note);
+        send((s) => s.noteOff(ch, n, at(time)));
+      },
+      /** A note of `duration` seconds, now or at `time` (ctx time). */
+      play(ch, note, duration = 0.5, velocity = 100, time) {
+        const n = midi(note);
+        send((s) => {
+          const t = time ?? ctx.currentTime;
+          s.noteOn(ch, n, velocity, { time: t });
+          s.noteOff(ch, n, { time: t + duration });
+        });
+      },
+      /** A MIDI controller: 7 volume, 10 pan, 64 sustain pedal (127 down, 0 up), 1 modulation, 91 reverb, 93 chorus. */
+      cc: (ch, controller, value, time) => send((s) => s.controllerChange(ch, controller, value, at(time))),
+      /** Pitch bend from -1 to 1 of the bend range (2 semitones unless bendRange changes it). */
+      bend: (ch, amount, time) =>
+        send((s) => s.pitchWheel(ch, Math.round(8192 + Math.max(-1, Math.min(1, amount)) * 8191), at(time))),
+      bendRange: (ch, semitones) => send((s) => s.pitchWheelRange(ch, semitones)),
+      /** Release every note (a panic button, or when the window loses focus). */
+      allOff: () => send((s) => s.stopAll(false)),
+      /** Master volume, 0 to 1. */
+      volume(v) {
+        context();
+        out.gain.setTargetAtTime(Math.max(0, Math.min(1, Number(v) || 0)), ctx.currentTime, 0.02);
+      },
+      /** The font's instruments: [{bank, program, name, drums}]. */
+      async presets() {
+        const s = await load();
+        return s.presetList.map((p) => ({ bank: p.bankMSB, program: p.program, name: p.name, drums: !!p.isDrum }));
+      },
+      /** Play a .mid file; answers {pause(), resume(), stop(), time, duration, paused}. */
+      async playMidi(data, opts = {}) {
+        const s = await load();
+        song ||= new lib.Sequencer(s);
+        song.loopCount = opts.loop ? 1e9 : 0;
+        song.loadNewSongList([{ binary: bytesOf(data), fileName: opts.name || "song.mid" }]);
+        song.play();
+        const seq = song;
+        return Object.freeze({
+          pause: () => seq.pause(),
+          resume: () => seq.play(),
+          stop() {
+            seq.pause();
+            seq.currentTime = 0;
+            s.stopAll(true);
+          },
+          get time() {
+            return seq.currentTime;
+          },
+          set time(t) {
+            seq.currentTime = t;
+          },
+          get duration() {
+            return seq.duration;
+          },
+          get paused() {
+            return seq.paused;
+          },
+        });
+      },
+    });
+  })();
+
+  // tk.speech: speaking is speechSynthesis (the system's voices, and a model's when one is in
+  // use); listening is the Web Speech API served by a Whisper model. Both models are downloaded in
+  // /speech (see widget_runtime.js).
+  const speech = (() => {
+    const synthesis = () => (typeof speechSynthesis !== "undefined" ? speechSynthesis : null);
+    const voices = () =>
+      new Promise(async (resolve) => {
+        const ss = synthesis();
+        if (!ss) return resolve([]);
+        await window.__tinkerVoicesAsked;
+        const list =() => ss.getVoices().map((v) => ({ name: v.name, lang: v.lang, local: v.localService, default: v.default }));
+        if (ss.getVoices().length) return resolve(list());
+        // Android's come from the host, whose engine can take longer to start than the wait below.
+        if (ss._voicesReady) return ss._voicesReady.then(() => resolve(list()));
+        const done = () => resolve(list());
+        ss.addEventListener("voiceschanged", done, { once: true });
+        setTimeout(done, 1500);
+      });
+    return Object.freeze({
+      /** True where the system can speak / where a recognizer exists. */
+      get canSpeak() {
+        return !!synthesis();
+      },
+      get canListen() {
+        return typeof window.SpeechRecognition === "function";
+      },
+      /** The voices: [{name, lang, local, default}], the model's first when a voice model is in use. */
+      voices,
+      /** Speak `text`; resolves when it has been said. opts: {lang, voice (name), rate, pitch, volume}. Call it from a user action. */
+      async say(text, opts = {}) {
+        const ss = synthesis();
+        if (!ss) throw new Error("Speaking is not available here.");
+        const u = new SpeechSynthesisUtterance(String(text));
+        if (opts.lang) u.lang = opts.lang;
+        for (const k of ["rate", "pitch", "volume"]) if (opts[k] != null) u[k] = opts[k];
+        if (opts.voice) {
+          if (ss._voicesReady) await ss._voicesReady;
+          const v = ss.getVoices().find((x) => x.name === opts.voice) || ss.getVoices().find((x) => x.name.toLowerCase().includes(String(opts.voice).toLowerCase()));
+          if (v) u.voice = v;
+        }
+        return new Promise((resolve, reject) => {
+          u.onend = () => resolve();
+          u.onerror = (e) => (e.error === "canceled" || e.error === "interrupted" ? resolve() : reject(new Error("Could not speak: " + e.error)));
+          ss.speak(u);
+        });
+      },
+      /** Stop speaking at once. */
+      stop() {
+        synthesis()?.cancel();
+      },
+      /**
+       * Listen to the microphone. opts: {lang, continuous, onText(text, isFinal), onError(code, message), onEnd()}.
+       * Answers {stop()}. Errors: "not-allowed", "audio-capture", "no-speech", "service-not-allowed" (no model installed yet).
+       */
+      listen(opts = {}) {
+        const SR = window.SpeechRecognition;
+        if (!SR) throw new Error("Listening is not available here.");
+        const r = new SR();
+        r.lang = opts.lang || "";
+        r.continuous = !!opts.continuous;
+        r.interimResults = true;
+        r.onresult = (e) => {
+          const res = e.results[e.resultIndex];
+          opts.onText?.(res[0].transcript, res.isFinal);
+        };
+        r.onerror = (e) => opts.onError?.(e.error, e.message);
+        r.onend = () => opts.onEnd?.();
+        r.start();
+        return { stop: () => r.stop(), abort: () => r.abort() };
+      },
+    });
+  })();
+
+  let toastEl, toastTimer;
+  const tk = {
+    synth,
+    speech,
+    /** Element builder: h("button", {class: "tk-btn", onclick: fn, style: {color: "red"}}, "Text", child). Strings become text nodes, never HTML. */
+    h(tag, props, ...kids) {
+      const el = document.createElement(tag);
+      for (const [k, v] of Object.entries(props || {})) {
+        if (v == null || v === false) continue;
+        if (k === "class") el.className = v;
+        else if (k === "style" && typeof v === "object") Object.assign(el.style, v);
+        else if (k === "text") el.textContent = v;
+        else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2), v);
+        else if (k in el && k !== "list") el[k] = v;
+        else el.setAttribute(k, v === true ? "" : v);
+      }
+      el.append(...kids.flat(Infinity).filter((c) => c != null && c !== false));
+      return el;
+    },
+    $: (sel, root = document) => root.querySelector(sel),
+    $$: (sel, root = document) => [...root.querySelectorAll(sel)],
+    /** Escape text for use inside an HTML string. Prefer h() or textContent. */
+    esc: (s) =>
+      String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]),
+    clamp: (n, lo, hi) => Math.min(hi, Math.max(lo, n)),
+    debounce(fn, ms = 250) {
+      let t;
+      return (...a) => {
+        clearTimeout(t);
+        t = setTimeout(() => fn(...a), ms);
+      };
+    },
+    /** 1536 -> "1.5 KB" */
+    fmtSize(n) {
+      const u = ["B", "KB", "MB", "GB", "TB"];
+      let i = 0;
+      n = Number(n) || 0;
+      while (n >= 1024 && i < u.length - 1) (n /= 1024), i++;
+      return (i ? n.toFixed(n < 10 ? 1 : 0) : n) + " " + u[i];
+    },
+    /** Short, locale-aware date ("Oct 11, 2026"); pass {time: true} to add the time. */
+    fmtDate(d, opts = {}) {
+      d = d instanceof Date ? d : new Date(d);
+      if (isNaN(d)) return "";
+      return d.toLocaleString(undefined, {
+        year: "numeric", month: "short", day: "numeric",
+        ...(opts.time ? { hour: "2-digit", minute: "2-digit" } : {}),
+      });
+    },
+    /** Brief message at the bottom of the screen. */
+    toast(msg, ms = 2200) {
+      if (!toastEl) toastEl = tk.h("div", { class: "tk-toast" });
+      toastEl.textContent = msg;
+      document.body.append(toastEl);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.remove(), ms);
+    },
+    /** Wrap fn so a failure goes to tinker.reportError(err, where) and a short toast; the result is a function with fn's arguments. Use it for every handler and the startup call. safe(fn) and safe(fn, where) work too. */
+    safe(where, fn) {
+      if (typeof where === "function") [where, fn] = [typeof fn === "string" ? fn : where.name || "", where];
+      return (...a) => {
+        const fail = (e) => {
+          report(e, where);
+          tk.toast("Something went wrong.");
+        };
+        try {
+          const r = fn(...a);
+          return r && typeof r.then === "function" ? r.catch(fail) : r;
+        } catch (e) {
+          fail(e);
+        }
+      };
+    },
+    /** addEventListener with safe(): tk.on(el, "click", fn, "what it does"). */
+    on(el, type, fn, where = type) {
+      el.addEventListener(type, tk.safe(where, fn));
+    },
+    /** Keyboard shortcuts: tk.keys({Enter: fn, Escape: fn, "ctrl+z": fn, ArrowLeft: fn}). Ignored while typing in a field unless the key is Enter or Escape. */
+    keys(map) {
+      addEventListener("keydown", (e) => {
+        const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+        const name = (e.ctrlKey || e.metaKey ? "ctrl+" : "") + (e.shiftKey && e.key.length > 1 ? "shift+" : "") + e.key;
+        const fn = map[name] || map[name.toLowerCase()];
+        if (!fn || (typing && e.key !== "Enter" && e.key !== "Escape" && !e.ctrlKey && !e.metaKey)) return;
+        e.preventDefault();
+        tk.safe("key " + name, fn)(e);
+      });
+    },
+    /** Persistent state: const s = await tk.store("notes", {items: []}); s.data.items.push(x); s.save(). Saves are debounced and answer a promise that settles once written (failures are reported, never thrown); data is the stored value or a copy of the default. */
+    async store(key, init) {
+      let data;
+      try {
+        data = bridge ? await bridge.storage.get(key) : JSON.parse(localStorage.getItem("tk:" + key));
+      } catch (e) {
+        report(e, "load " + key);
+      }
+      if (data == null) data = structuredClone(init);
+      const write = async () => {
+        try {
+          if (bridge) await bridge.storage.set(key, data);
+          else localStorage.setItem("tk:" + key, JSON.stringify(data));
+        } catch (e) {
+          report(e, "save " + key);
+        }
+      };
+      // Debounced, but every caller gets a promise (apps write `s.save().catch(...)`).
+      let timer, waiting = [];
+      const save = () =>
+        new Promise((done) => {
+          waiting.push(done);
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            const settle = waiting;
+            waiting = [];
+            write().then(() => settle.forEach((f) => f()));
+          }, 200);
+        });
+      return { data, save, saveNow: write };
+    },
+  };
+  // Configurable, so an app's own `const tk = window.tk` shadows it instead of failing to load.
+  Object.defineProperty(window, "tk", { value: Object.freeze(tk), configurable: true });
+  // Apps often call these bare (jQuery habit); give them the kit's unless the app has its own.
+  for (const name of ["$", "$$", "toast"]) if (!(name in window)) window[name] = tk[name];
+})();
+</script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Variance components — simple guide</title>
+    <style>
+      :root {
+        --ds-text: #1d1d1f;
+        --ds-secondary: #6e6e73;
+        --ds-bg: #ffffff;
+        --ds-surface: #f5f5f7;
+        --ds-blue: #0071e3;
+        --ds-blue-dark: #2997ff;
+        --ds-hairline: #d2d2d7;
+        --ds-success: #008009;
+        --ds-error: #e30000;
+        --ds-dark: #000000;
+        --ds-font: -apple-system,BlinkMacSystemFont,"Helvetica Neue",Inter,sans-serif;
+        --ds-mono: ui-monospace,Menlo,monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--ds-bg);
+        color: var(--ds-text);
+        font-family: var(--ds-font);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+      button {
+        touch-action: manipulation;
+      }
+      button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible {
+        outline: 2px solid var(--ds-blue);
+        outline-offset: 2px;
+      }
+      section[id] {
+        scroll-margin-top: 14px;
+      }
+      .wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 0 20px 72px;
+      }
+      [hidden] {
+        display: none!important;
+      }
+      .hero {
+        padding: 32px 0 20px;
+      }
+      .eyebrow {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: var(--ds-blue);
+        margin: 0 0 12px;
+      }
+      h1 {
+        font-size: clamp(32px,7vw,48px);
+        line-height: 1.08;
+        letter-spacing: -.015em;
+        font-weight: 600;
+        margin: 0 0 12px;
+        max-width: 780px;
+      }
+      .lede {
+        font-size: 18px;
+        line-height: 1.47;
+        color: var(--ds-secondary);
+        max-width: 700px;
+        margin: 0 0 20px;
+      }
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 22px;
+        align-items: center;
+        margin-bottom: 22px;
+      }
+      .btn-primary {
+        background: var(--ds-blue);
+        color: #fff;
+        border: 0;
+        border-radius: 980px;
+        min-height: 52px;
+        padding: 12px 26px;
+        font: 17px var(--ds-font);
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .btn-primary:disabled {
+        opacity: .45;
+        cursor: default;
+      }
+      .btn-primary:active {
+        background: #0060c9;
+      }
+      .btn-ghost {
+        background: none;
+        border: 0;
+        color: var(--ds-blue);
+        font: 17px var(--ds-font);
+        min-height: 48px;
+        padding: 8px 4px;
+        cursor: pointer;
+      }
+      .btn-ghost:active {
+        opacity: .6;
+      }
+      .keypoints {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+        gap: 14px;
+      }
+      .keypoint {
+        background: var(--ds-surface);
+        border-radius: 24px;
+        padding: 20px;
+      }
+      .keypoint strong {
+        display: block;
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      .keypoint span {
+        color: var(--ds-secondary);
+        font-size: 15px;
+        line-height: 1.45;
+      }
+      .tile-surface {
+        background: var(--ds-surface);
+        border-radius: 28px;
+        padding: clamp(20px,4vw,36px);
+        margin: 22px 0;
+      }
+      .tile-white {
+        background: var(--ds-bg);
+        border-radius: 28px;
+        padding: clamp(20px,4vw,36px);
+        margin: 22px 0;
+      }
+      h2 {
+        font-size: clamp(26px,5vw,40px);
+        line-height: 1.12;
+        letter-spacing: -.01em;
+        font-weight: 600;
+        margin: 0 0 10px;
+      }
+      h3 {
+        font-size: 20px;
+        font-weight: 600;
+        margin: 28px 0 10px;
+      }
+      .sub {
+        color: var(--ds-secondary);
+        font-size: 16px;
+        line-height: 1.5;
+        margin: 0 0 18px;
+        max-width: 720px;
+      }
+      .step-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ds-secondary);
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        margin: 22px 0 8px;
+      }
+      .step-label:first-of-type {
+        margin-top: 4px;
+      }
+      .step-help {
+        color: var(--ds-secondary);
+        font-size: 15px;
+        line-height: 1.5;
+        margin: 0 0 12px;
+        max-width: 720px;
+      }
+      .seg {
+        display: flex;
+        background: #fff;
+        border-radius: 980px;
+        padding: 4px;
+        gap: 4px;
+      }
+      .tile-white .seg {
+        background: var(--ds-surface);
+      }
+      .seg-btn {
+        flex: 1;
+        border: 0;
+        background: transparent;
+        color: var(--ds-text);
+        border-radius: 980px;
+        min-height: 48px;
+        padding: 10px 14px;
+        font: 16px var(--ds-font);
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .seg-btn.on {
+        background: var(--ds-blue);
+        color: #fff;
+      }
+      .seg.small {
+        max-width: 440px;
+      }
+      .seg.small .seg-btn {
+        min-height: 44px;
+        font-size: 15px;
+      }
+      .chiprow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+      }
+      .chip {
+        background: #fff;
+        border: 1px solid var(--ds-hairline);
+        color: var(--ds-text);
+        border-radius: 980px;
+        min-height: 44px;
+        padding: 9px 16px;
+        font: 15px var(--ds-font);
+        cursor: pointer;
+      }
+      .chip:active {
+        border-color: var(--ds-blue);
+        color: var(--ds-blue);
+      }
+      .chip.on {
+        border-color: var(--ds-blue);
+        color: var(--ds-blue);
+        font-weight: 600;
+      }
+      .level-btn.on,.draws-btn.on {
+        background: var(--ds-blue);
+        border-color: var(--ds-blue);
+        color: #fff;
+        font-weight: 600;
+      }
+      .tile-white .chip {
+        background: var(--ds-surface);
+      }
+      .fields {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(155px,1fr));
+        gap: 14px;
+        margin-top: 6px;
+      }
+      .field label {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ds-secondary);
+        margin: 0 0 6px;
+        line-height: 1.4;
+      }
+      .input {
+        width: 100%;
+        min-height: 56px;
+        border: 1px solid var(--ds-hairline);
+        border-radius: 12px;
+        background: #fff;
+        color: var(--ds-text);
+        font: 17px var(--ds-font);
+        padding: 12px 14px;
+        appearance: none;
+      }
+      .input:focus {
+        outline: 2px solid var(--ds-blue);
+        outline-offset: 1px;
+        border-color: var(--ds-blue);
+      }
+      textarea.input {
+        font-family: var(--ds-mono);
+        font-size: 14px;
+        line-height: 1.55;
+        min-height: 168px;
+        resize: vertical;
+      }
+      select.input {
+        background-image: linear-gradient(45deg,transparent 50%,var(--ds-secondary) 50%),linear-gradient(135deg,var(--ds-secondary) 50%,transparent 50%);
+        background-position: calc(100% - 20px) 24px,calc(100% - 14px) 24px;
+        background-size: 6px 6px;
+        background-repeat: no-repeat;
+        padding-right: 36px;
+      }
+      .hint {
+        color: var(--ds-secondary);
+        font-size: 14px;
+        line-height: 1.5;
+        margin: 10px 0 0;
+      }
+      .hint code,.codebox {
+        font-family: var(--ds-mono);
+        font-size: 13px;
+      }
+      .codebox {
+        background: #fff;
+        border-radius: 14px;
+        padding: 12px 14px;
+        overflow-x: auto;
+        white-space: pre;
+        line-height: 1.55;
+        margin: 10px 0 0;
+        color: var(--ds-text);
+      }
+      .panel-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .panel-actions .btn-ghost {
+        font-size: 15px;
+        min-height: 44px;
+      }
+      .preview {
+        background: #fff;
+        border-radius: 14px;
+        padding: 12px 16px;
+        font-size: 14px;
+        line-height: 1.55;
+        color: var(--ds-secondary);
+        margin-top: 14px;
+      }
+      .preview b {
+        color: var(--ds-text);
+      }
+      .preview .neg {
+        color: var(--ds-error);
+        font-weight: 600;
+      }
+      .preview.is-error {
+        background: #fff1f1;
+        color: var(--ds-error);
+      }
+      .preview-table {
+        margin-top: 10px;
+        overflow-x: auto;
+      }
+      .preview-table table {
+        min-width: 330px;
+        font-size: 13px;
+      }
+      .preview-table th,.preview-table td {
+        padding: 7px 8px;
+      }
+      .settings {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+        gap: 14px;
+        align-items: start;
+        margin-top: 6px;
+      }
+      .run-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        margin-top: 22px;
+      }
+      .progress {
+        margin-top: 18px;
+      }
+      .progress-track {
+        height: 8px;
+        background: #e3e3e8;
+        border-radius: 980px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0;
+        background: var(--ds-blue);
+        border-radius: 980px;
+        transition: width .2s ease;
+      }
+      .progress-text {
+        color: var(--ds-secondary);
+        font-size: 14px;
+        margin-top: 8px;
+      }
+      .form-error {
+        color: var(--ds-error);
+        font-size: 16px;
+        line-height: 1.45;
+        margin-top: 14px;
+      }
+      .status-line {
+        color: var(--ds-blue);
+        font-size: 15px;
+        margin-top: 12px;
+        min-height: 20px;
+      }
+      .problem-box {
+        background: var(--ds-surface);
+        border-radius: 20px;
+        padding: 18px 20px;
+        margin: 18px 0 6px;
+      }
+      .problem-box h3 {
+        margin: 0 0 8px;
+        font-size: 18px;
+      }
+      .problem-box.bad h3 {
+        color: var(--ds-error);
+      }
+      .problem-box.good h3 {
+        color: var(--ds-success);
+      }
+      .problem-box ul {
+        margin: 8px 0;
+        padding-left: 20px;
+        line-height: 1.55;
+        font-size: 15px;
+      }
+      .problem-box p {
+        margin: 8px 0 0;
+        font-size: 15px;
+        line-height: 1.55;
+        color: var(--ds-secondary);
+      }
+      .problem-box .compare {
+        font-family: var(--ds-mono);
+        font-size: 14px;
+        color: var(--ds-text);
+        background: #fff;
+        border-radius: 12px;
+        padding: 10px 12px;
+        margin-top: 12px;
+        overflow-x: auto;
+        white-space: pre;
+        line-height: 1.6;
+      }
+      .key-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+        gap: 12px;
+        margin: 16px 0 4px;
+      }
+      .key-tile {
+        background: var(--ds-surface);
+        border-radius: 20px;
+        padding: 16px;
+      }
+      .k-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        color: var(--ds-secondary);
+        margin-bottom: 6px;
+      }
+      .k-value {
+        display: block;
+        font-size: 26px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.15;
+        word-break: break-word;
+      }
+      .k-sub {
+        display: block;
+        color: var(--ds-secondary);
+        font-size: 13px;
+        line-height: 1.45;
+        margin-top: 4px;
+      }
+      .share-bar {
+        display: flex;
+        height: 20px;
+        border-radius: 980px;
+        overflow: hidden;
+        background: #e3e3e8;
+        margin: 6px 0 12px;
+      }
+      .share-seg {
+        height: 100%;
+      }
+      .share-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 20px;
+        font-size: 14px;
+        color: var(--ds-secondary);
+        line-height: 1.5;
+      }
+      .share-legend b {
+        color: var(--ds-text);
+      }
+      .dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 6px;
+        vertical-align: baseline;
+      }
+      .table-wrap {
+        overflow-x: auto;
+        margin-top: 6px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        min-width: 620px;
+        font-size: 15px;
+        font-variant-numeric: tabular-nums;
+      }
+      th {
+        color: var(--ds-secondary);
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        text-align: left;
+        padding: 10px 10px;
+        border-bottom: 1px solid var(--ds-hairline);
+      }
+      td {
+        padding: 11px 10px;
+        border-bottom: 1px solid var(--ds-hairline);
+        vertical-align: top;
+        line-height: 1.45;
+      }
+      td.num,th.num {
+        text-align: right;
+        font-family: var(--ds-mono);
+        font-size: 14px;
+        white-space: nowrap;
+      }
+      td.neg {
+        color: var(--ds-error);
+        font-weight: 600;
+      }
+      .hist-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(275px,1fr));
+        gap: 14px;
+        margin-top: 14px;
+      }
+      .card {
+        background: var(--ds-surface);
+        border-radius: 24px;
+        padding: 18px;
+      }
+      .tile-white .card {
+        background: var(--ds-surface);
+      }
+      .card-title {
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.4;
+        min-height: 42px;
+      }
+      .card-big {
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        margin: 4px 0 2px;
+        font-variant-numeric: tabular-nums;
+      }
+      .card-sub {
+        color: var(--ds-secondary);
+        font-size: 13px;
+        line-height: 1.45;
+        font-variant-numeric: tabular-nums;
+      }
+      .card svg {
+        width: 100%;
+        height: auto;
+        display: block;
+        margin-top: 10px;
+      }
+      .card-note {
+        color: var(--ds-secondary);
+        font-size: 12px;
+        line-height: 1.45;
+        margin-top: 8px;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        margin-top: 26px;
+      }
+      details {
+        border-bottom: 1px solid var(--ds-hairline);
+        padding: 6px 0;
+      }
+      details:first-of-type {
+        border-top: 1px solid var(--ds-hairline);
+      }
+      summary {
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+        list-style: none;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary::after {
+        content: "›";
+        color: var(--ds-blue);
+        margin-left: auto;
+        font-size: 24px;
+        line-height: 1;
+      }
+      details[open] summary::after {
+        transform: rotate(90deg);
+      }
+      .details-body {
+        color: var(--ds-secondary);
+        font-size: 16px;
+        line-height: 1.55;
+        padding: 2px 0 16px;
+        max-width: 760px;
+      }
+      .details-body ol,.details-body ul {
+        padding-left: 22px;
+      }
+      .details-body li {
+        margin: 6px 0;
+      }
+      .details-body code {
+        font-family: var(--ds-mono);
+        font-size: 14px;
+        color: var(--ds-text);
+      }
+      .limit-list {
+        padding-left: 22px;
+        color: var(--ds-secondary);
+        font-size: 16px;
+        line-height: 1.6;
+        max-width: 760px;
+      }
+      .limit-list li {
+        margin: 8px 0;
+      }
+      .citation {
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--ds-secondary);
+        max-width: 760px;
+      }
+      .footer-note {
+        color: var(--ds-secondary);
+        font-size: 13px;
+        line-height: 1.55;
+        padding: 10px 4px 0;
+      }
+      .toggle-row {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        font-size: 16px;
+        line-height: 1.45;
+        cursor: pointer;
+        min-height: 48px;
+        padding: 8px 0;
+      }
+      .toggle-row input {
+        width: 24px;
+        height: 24px;
+        flex: 0 0 24px;
+        margin: 2px 0 0;
+        accent-color: var(--ds-blue);
+      }
+      /* ELI5 additions */
+      .simple-toggle {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        background: var(--ds-surface);
+        border-radius: 20px;
+        padding: 14px 16px;
+        margin: 0 0 18px;
+        cursor: pointer;
+        min-height: 48px;
+      }
+      .simple-toggle input {
+        width: 24px;
+        height: 24px;
+        flex: 0 0 24px;
+        margin: 2px 0 0;
+        accent-color: var(--ds-blue);
+      }
+      .simple-toggle strong {
+        display: block;
+        font-size: 16px;
+        margin-bottom: 2px;
+      }
+      .simple-toggle span {
+        color: var(--ds-secondary);
+        font-size: 14px;
+        line-height: 1.45;
+        display: block;
+      }
+      .scenario-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 0 0 6px;
+      }
+      .scenario-card {
+        text-align: left;
+        background: #fff;
+        border: 2px solid var(--ds-hairline);
+        border-radius: 22px;
+        padding: 18px;
+        cursor: pointer;
+        min-height: 120px;
+        font-family: var(--ds-font);
+      }
+      .scenario-card.on {
+        border-color: var(--ds-blue);
+      }
+      .scenario-card strong {
+        display: block;
+        font-size: 17px;
+        color: var(--ds-text);
+        margin-bottom: 6px;
+        line-height: 1.3;
+      }
+      .scenario-card span {
+        display: block;
+        color: var(--ds-secondary);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .scenario-card em {
+        display: block;
+        font-style: normal;
+        color: var(--ds-blue);
+        font-size: 14px;
+        margin-top: 10px;
+        font-weight: 600;
+      }
+      .help-box {
+        background: #fff;
+        border-left: 4px solid var(--ds-blue);
+        border-radius: 0 16px 16px 0;
+        padding: 14px 16px;
+        margin: 12px 0;
+        color: var(--ds-secondary);
+        font-size: 15px;
+        line-height: 1.55;
+      }
+      .help-box strong {
+        color: var(--ds-text);
+      }
+      .help-box .mini-ex {
+        font-family: var(--ds-mono);
+        font-size: 13px;
+        color: var(--ds-text);
+        background: var(--ds-surface);
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-top: 10px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      body.technical .eli5-only {
+        display: none!important;
+      }
+      body:not(.technical) .tech-only {
+        display: none!important;
+      }
+      .checklist {
+        list-style: none;
+        padding: 0!important;
+        margin: 12px 0 4px!important;
+      }
+      .checklist li {
+        margin: 7px 0;
+        padding-left: 6px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--ds-text);
+      }
+      .checklist .ok {
+        color: var(--ds-success);
+        font-weight: 700;
+      }
+      .checklist .bad {
+        color: var(--ds-error);
+        font-weight: 700;
+      }
+      .plain-box {
+        background: var(--ds-surface);
+        border-left: 4px solid var(--ds-blue);
+        border-radius: 0 20px 20px 0;
+        padding: 18px 20px;
+        margin: 16px 0 6px;
+      }
+      .plain-box h3 {
+        margin: 0 0 8px;
+        font-size: 19px;
+      }
+      .plain-box p,.plain-box li {
+        font-size: 15.5px;
+        line-height: 1.6;
+        color: var(--ds-text);
+      }
+      .plain-box p {
+        margin: 8px 0;
+      }
+      .plain-box ul {
+        margin: 8px 0;
+        padding-left: 20px;
+      }
+      .plain-box .one-sentence {
+        font-size: 17px;
+        font-weight: 600;
+        line-height: 1.5;
+        margin: 10px 0;
+      }
+      .read-first {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ds-blue);
+        text-transform: uppercase;
+        letter-spacing: .07em;
+        margin: 18px 0 0;
+      }
+      @media (max-width:860px) {
+        .wrap {
+          padding: 0 16px 60px;
+        }
+        .hero {
+          padding: 28px 0 18px;
+        }
+        .tile-surface,.tile-white {
+          padding: 24px 22px;
+          margin: 18px 0;
+          border-radius: 26px;
+        }
+        table {
+          min-width: 560px;
+        }
+        .hist-grid {
+          grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
+        }
+        .settings {
+          grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
+        }
+      }
+      @media (max-width:640px) {
+        .wrap {
+          padding: 0 12px 52px;
+        }
+        .hero {
+          padding: 24px 2px 16px;
+        }
+        .eyebrow {
+          font-size: 11px;
+          margin-bottom: 10px;
+        }
+        h1 {
+          font-size: 30px;
+          line-height: 1.1;
+          margin-bottom: 10px;
+        }
+        .lede {
+          font-size: 17px;
+          margin-bottom: 18px;
+        }
+        .hero-actions {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 6px;
+          margin-bottom: 18px;
+        }
+        .hero-actions .btn-primary,.hero-actions .btn-ghost {
+          width: 100%;
+          text-align: center;
+        }
+        .keypoints {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        .keypoint {
+          padding: 16px 18px;
+          border-radius: 18px;
+        }
+        .keypoint strong {
+          font-size: 16px;
+        }
+        .keypoint span {
+          font-size: 14px;
+        }
+        .tile-surface,.tile-white {
+          padding: 20px 14px;
+          margin: 14px 0;
+          border-radius: 22px;
+        }
+        h2 {
+          font-size: 26px;
+          margin-bottom: 8px;
+        }
+        h3 {
+          font-size: 19px;
+          margin: 24px 0 8px;
+        }
+        .sub {
+          font-size: 15px;
+          margin-bottom: 14px;
+        }
+        .step-label {
+          margin: 20px 0 8px;
+          font-size: 12px;
+        }
+        .step-help {
+          font-size: 14.5px;
+        }
+        .seg-btn {
+          min-height: 48px;
+          font-size: 15px;
+          padding: 10px 8px;
+          line-height: 1.25;
+        }
+        .seg.small {
+          max-width: none;
+        }
+        .chiprow {
+          gap: 8px;
+        }
+        .chip {
+          min-height: 44px;
+          font-size: 14.5px;
+          padding: 9px 14px;
+        }
+        .fields {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        .input {
+          min-height: 52px;
+          font-size: 16px;
+        }
+        textarea.input {
+          font-size: 16px;
+          min-height: 152px;
+        }
+        .hint {
+          font-size: 13.5px;
+        }
+        .panel-actions {
+          gap: 4px 14px;
+          margin-top: 10px;
+        }
+        .panel-actions .btn-ghost {
+          min-height: 48px;
+          font-size: 15px;
+        }
+        .preview {
+          padding: 12px;
+          font-size: 13.5px;
+          margin-top: 12px;
+        }
+        .toggle-row {
+          font-size: 15px;
+          align-items: flex-start;
+          padding: 6px 0;
+          min-height: 48px;
+        }
+        .settings {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+        .run-row {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 8px;
+          margin-top: 20px;
+        }
+        .run-row .btn-primary {
+          width: 100%;
+          min-height: 56px;
+        }
+        .run-row .btn-ghost {
+          width: 100%;
+          text-align: center;
+        }
+        .run-hint {
+          text-align: center;
+          margin-top: 2px!important;
+        }
+        .progress-text {
+          font-size: 13.5px;
+        }
+        .form-error {
+          font-size: 15px;
+        }
+        .problem-box {
+          padding: 16px;
+          border-radius: 18px;
+        }
+        .problem-box h3 {
+          font-size: 17px;
+          margin-bottom: 6px;
+        }
+        .problem-box ul {
+          font-size: 14.5px;
+          padding-left: 18px;
+        }
+        .problem-box p {
+          font-size: 14.5px;
+        }
+        .hist-grid {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        .card {
+          padding: 16px;
+          border-radius: 20px;
+        }
+        .card-title {
+          min-height: 0;
+          font-size: 15px;
+        }
+        .card-big {
+          font-size: 26px;
+        }
+        .actions {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 8px;
+          margin-top: 22px;
+        }
+        .actions .btn-primary,.actions .btn-ghost {
+          width: 100%;
+          text-align: center;
+        }
+        summary {
+          font-size: 17px;
+          min-height: 52px;
+        }
+        .details-body {
+          font-size: 15px;
+        }
+        .details-body code {
+          font-size: 12.5px;
+          overflow-wrap: anywhere;
+        }
+        .limit-list {
+          font-size: 15px;
+        }
+        .citation {
+          font-size: 14.5px;
+        }
+        .footer-note {
+          font-size: 12.5px;
+          padding: 8px 2px 0;
+        }
+        .scenario-grid {
+          grid-template-columns: 1fr;
+        }
+        .scenario-card {
+          min-height: 0;
+          padding: 16px;
+        }
+        .plain-box {
+          padding: 16px;
+          border-radius: 0 18px 18px 0;
+        }
+        .plain-box p,.plain-box li {
+          font-size: 15px;
+        }
+        .plain-box .one-sentence {
+          font-size: 16px;
+        }
+        .help-box {
+          font-size: 14.5px;
+          padding: 12px 14px;
+        }
+      }
+      @media (max-width:380px) {
+        .wrap {
+          padding: 0 10px 48px;
+        }
+        h1 {
+          font-size: 27px;
+        }
+        .tile-surface,.tile-white {
+          padding: 18px 12px;
+          border-radius: 20px;
+        }
+        .seg-btn {
+          font-size: 14.5px;
+        }
+      }
+      /* PHONE-WIDTH CONSTRAINT & STACKED RESULTS */
+      html,body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden!important;
+      }
+      body {
+        min-width: 0;
+      }
+      .wrap {
+        width: 100%;
+        max-width: 980px;
+        box-sizing: border-box;
+      }
+      .wrap * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      .tile-surface,.tile-white,.card,.keypoint,.key-tile,.problem-box,.plain-box,.help-box,.preview,.hist-grid,.key-grid,.keypoints,.fields,.settings,.seg,.chiprow,.share-bar,.progress-track,.scenario-grid,.scenario-card,.simple-toggle {
+        max-width: 100%;
+      }
+      .tile-surface,.tile-white {
+        overflow: hidden;
+      }
+      .table-wrap,.preview-table {
+        max-width: 100%;
+        overflow-x: hidden!important;
+      }
+      table {
+        max-width: 100%;
+      }
+      td,th {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+      .k-value,.card-big,.card-title,.k-sub,.card-sub,.share-legend span,.problem-box li,.problem-box p,.plain-box li,.plain-box p,.hint,.sub,.lede,.eyebrow,.footer-note,.scenario-card strong,.scenario-card span {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+      .compare,.codebox,.help-box .mini-ex {
+        max-width: 100%;
+        white-space: pre-wrap!important;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        overflow-x: hidden!important;
+      }
+      svg,img,canvas {
+        max-width: 100%;
+        height: auto;
+      }
+      .seg-btn {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .share-bar {
+        width: 100%;
+      }
+      .card svg {
+        width: 100%;
+        max-width: 100%;
+      }
+      @media (max-width:640px) {
+        .wrap {
+          padding-left: 10px!important;
+          padding-right: 10px!important;
+        }
+        .tile-surface,.tile-white {
+          padding: 18px 12px!important;
+          margin-left: 0!important;
+          margin-right: 0!important;
+          overflow: hidden!important;
+          width: 100%;
+        }
+        .table-wrap {
+          margin-left: 0!important;
+          margin-right: 0!important;
+          padding: 0!important;
+          overflow-x: hidden!important;
+          width: 100%!important;
+        }
+        .preview-table {
+          margin: 10px 0 0!important;
+          padding: 0!important;
+          overflow-x: hidden!important;
+          width: 100%!important;
+        }
+        #resultsSection table,.preview-table table {
+          min-width: 0!important;
+          width: 100%!important;
+          max-width: 100%!important;
+          display: block!important;
+        }
+        #resultsSection table thead,.preview-table table thead {
+          display: none!important;
+        }
+        #resultsSection table tbody,.preview-table table tbody {
+          display: block!important;
+          width: 100%;
+        }
+        #resultsSection table tr,.preview-table table tr {
+          display: block!important;
+          width: 100%;
+          background: var(--ds-surface);
+          border-radius: 16px;
+          padding: 6px 14px;
+          margin: 0 0 10px;
+        }
+        #resultsSection table td,.preview-table table td {
+          display: flex!important;
+          justify-content: space-between!important;
+          align-items: baseline!important;
+          gap: 14px;
+          width: 100%!important;
+          max-width: 100%!important;
+          padding: 8px 0!important;
+          border-bottom: 1px solid var(--ds-hairline);
+          font-size: 14px;
+          white-space: normal!important;
+          text-align: right;
+          overflow-wrap: anywhere;
+          word-break: break-word;
+        }
+        #resultsSection table tr td:first-child,.preview-table table tr td:first-child {
+          display: block!important;
+          text-align: left!important;
+          font-weight: 600;
+          font-size: 15px;
+          line-height: 1.4;
+          padding: 10px 0 8px!important;
+        }
+        #resultsSection table td::before,.preview-table table td::before {
+          content: attr(data-label);
+          color: var(--ds-secondary);
+          font-size: 11px;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: .04em;
+          text-align: left;
+          flex: 0 1 auto;
+          padding-top: 2px;
+          overflow-wrap: anywhere;
+          word-break: break-word;
+        }
+        #resultsSection table tr td:first-child::before,.preview-table table tr td:first-child::before {
+          content: none!important;
+        }
+        #resultsSection table td:last-child,.preview-table table td:last-child {
+          border-bottom: 0!important;
+        }
+        #resultsSection table td.num,.preview-table table td.num {
+          white-space: normal!important;
+          overflow-wrap: anywhere!important;
+          word-break: break-word!important;
+          text-align: right;
+        }
+        .key-grid {
+          grid-template-columns: repeat(2,minmax(0,1fr))!important;
+          width: 100%;
+        }
+        .key-tile {
+          min-width: 0;
+        }
+        .k-value,.card-big {
+          font-size: 20px;
+          overflow-wrap: anywhere;
+          word-break: break-word;
+        }
+        .hist-grid {
+          grid-template-columns: minmax(0,1fr)!important;
+          width: 100%;
+        }
+        .card {
+          width: 100%;
+          min-width: 0;
+        }
+        .problem-box,.plain-box {
+          width: 100%;
+          min-width: 0;
+        }
+        .problem-box .compare {
+          white-space: pre-wrap!important;
+          overflow-x: hidden!important;
+          font-size: 12.5px;
+        }
+        .preview {
+          width: 100%;
+          min-width: 0;
+          overflow: hidden;
+        }
+        .share-legend {
+          gap: 6px 14px;
+        }
+        .share-legend span {
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+        .settings .chiprow {
+          flex-wrap: wrap!important;
+        }
+        .settings .chip {
+          flex: 1 1 30%!important;
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+        .seg {
+          width: 100%;
+        }
+        .chiprow .chip {
+          overflow-wrap: anywhere;
+        }
+        .progress,.progress-track {
+          width: 100%;
+          max-width: 100%;
+        }
+        .toggle-row,.simple-toggle {
+          overflow-wrap: anywhere;
+        }
+        details,.details-body {
+          max-width: 100%;
+        }
+      }
+      @media (max-width:380px) {
+        .key-grid {
+          gap: 8px!important;
+        }
+        .k-value {
+          font-size: 18px;
+        }
+        .tile-surface,.tile-white {
+          padding: 16px 10px!important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="hero">
+        <p class="eyebrow">
+          Non-negative Gaussian estimation of variance components in random effects models · Plante & Plante
+        </p>
+        <h1>How much does each thing mess up your measurements?</h1>
+        <p class="lede">
+          Imagine you measure the same thing again and again, but the numbers still wiggle. Is that because the <b>groups</b> really differ — different batches, days, or ovens — or because <b>measuring itself is messy</b>? This tool sorts out how much wiggle comes from each place, in plain words.
+        </p>
+        <label class="simple-toggle eli5-toggle"> <input type="checkbox" id="simpleMode" data-save checked> <span><strong>Use simple words</strong><span>Recommended if you haven’t read Plante &amp; Plante. We’ll say “wiggle inside a group” first, and put the technical symbol after it. Turn this off when you’re comfortable.</span></span> </label>
+        <div class="hero-actions">
+          <button type="button" class="btn-primary" id="heroRunBtn">Try an example first — I’ll explain the result</button> <button type="button" class="btn-ghost" id="dataLinkBtn">I have my own data — guide me ›</button>
+        </div>
+        <div class="keypoints eli5-only">
+          <div class="keypoint">
+            <strong>1 · Groups</strong><span>Things that should be alike — e.g. cakes from the same batch — but may differ between batches.</span>
+          </div>
+          <div class="keypoint">
+            <strong>2 · Repeats</strong><span>Measuring the same thing more than once. Repeats let us tell “real difference” from “messy measuring”.</span>
+          </div>
+          <div class="keypoint">
+            <strong>3 · Split the wiggle</strong><span>You get a sensible, never-negative amount for each source, plus “how unsure are we?”</span>
+          </div>
+        </div>
+        <div class="keypoints tech-only">
+          <div class="keypoint">
+            <strong>Always ≥ 0</strong><span>Dempster conditioning keeps every simulated variance non-negative.</span>
+          </div>
+          <div class="keypoint">
+            <strong>Median + margin of error</strong><span>Precision for this sample, from the distribution of propagated error.</span>
+          </div>
+          <div class="keypoint">
+            <strong>Problems flagged</strong><span>Negative moment estimates and empty classical intervals are shown for comparison.</span>
+          </div>
+        </div>
+      </header>
+      <section class="tile-surface" id="tool">
+        <h2>Let’s do it step by step</h2>
+        <p class="sub eli5-only">
+          You don’t need to understand the paper or the maths first. Answer the questions, check we read your data right, then tap Run. We’ll translate the answer afterwards.
+        </p>
+        <p class="sub tech-only">Three steps: pick a design, add data, run. The preview checks parsing before you run.</p>
+        <p class="step-label">Start here · What did you do?</p>
+        <p class="step-help eli5-only">
+          Tap the one that sounds like you. Don’t worry about the technical names — we’ve put them underneath.
+        </p>
+        <div class="scenario-grid" role="group" aria-label="What did you do?">
+          <button type="button" class="scenario-card" id="scenarioOneBtn"> <strong>A · I measured in groups</strong> <span>Example: 5 cakes from each batch, blood tests on different days, or repeated tests per clinic.</span> <em>Choose this → One-way</em> </button> <button type="button" class="scenario-card" id="scenarioTwoBtn"> <strong>B · Same things, measured two ways</strong> <span>Example: same parts measured by 3 people, or same items tested on 2 machines.</span> <em>Choose this → Two-way crossed</em> </button>
+        </div>
+        <p class="step-label">Step 1 · Choose your design</p>
+        <p class="step-help eli5-only" id="modeDescSimple">One-way: you have groups, and repeats inside each group.</p>
+        <div class="seg" role="group" aria-label="Design">
+          <button type="button" class="seg-btn on" id="modeOnewayBtn" aria-pressed="true">Groups only (One-way)</button> <button type="button" class="seg-btn" id="modeTwowayBtn" aria-pressed="false">Groups × second factor (Two-way)</button>
+        </div>
+        <p class="hint" id="modeDesc">Repeated measurements within groups. Unequal group sizes are welcome.</p>
+        <p class="step-label">Step 2 · Add your data</p>
+        <p class="step-help eli5-only">
+          Easiest for most people: <b>Raw measurements</b> — copy your numbers in. Use “ANOVA summary” only if someone already gave you mean squares (MS…) instead of raw numbers.
+        </p>
+        <div class="seg small" role="group" aria-label="Data kind">
+          <button type="button" class="seg-btn" id="kindRawBtn" aria-pressed="false">Raw measurements (easiest)</button> <button type="button" class="seg-btn on" id="kindSummaryBtn" aria-pressed="true">Summary numbers (MS…)</button>
+        </div>
+        <p class="step-label" id="presetLabel">Examples — tap one, then press Run</p>
+        <p class="step-help eli5-only">
+          Not sure what to enter? Tap an example. You can’t break anything, and you can load a real example again later.
+        </p>
+        <div class="chiprow" id="presetRow"></div>
+        <div id="oneRawPanel" hidden>
+          <div class="help-box eli5-only">
+            <strong>How to write it:</strong> one line per group. Put the group name first, then its measurements.
+            <div class="mini-ex">BatchA 10.1 9.8 10.4 10.0 BatchB 12.2 11.9 12.5 BatchC 10.8 10.5 11.0 10.9 10.6</div>
+            Groups don’t need the same number of measurements. Commas also work.
+          </div>
+          <div class="fields" style="grid-template-columns:1fr">
+            <div class="field">
+              <label for="oneRaw">Your measurements — one group per line, name first, then numbers</label>
+              <textarea class="input" id="oneRaw" data-save spellcheck="false" placeholder="BatchA  10.1 9.8 10.4 10.0&#10;BatchB  12.2 11.9 12.5&#10;BatchC  10.8 10.5 11.0 10.9"></textarea>
+            </div>
+          </div>
+          <p class="hint">
+            Also accepted: <code>group,value</code> lines, or a plain numeric table where each column is a group. Unequal numbers per group are fine — the app then uses the paper’s modified Wald procedure (Props. 4–5). Groups of one are allowed if at least two groups are replicated.
+          </p>
+          <div class="panel-actions">
+            <button type="button" class="btn-ghost" id="fileBtnOne">Load from file ›</button> <button type="button" class="btn-ghost" id="demoOneBalBtn">Show me an example ›</button> <button type="button" class="btn-ghost" id="demoOneUnbalBtn">Example with unequal group sizes ›</button> <button type="button" class="btn-ghost" id="clearBtnOne">Clear</button>
+          </div>
+        </div>
+        <div id="oneSummaryPanel">
+          <div class="help-box eli5-only">
+            <strong>Only use this if you were given these summary numbers.</strong> MS(B) = how much group averages wiggle, MS(W) = how much repeats inside a group wiggle. If you have those, filling them in is enough — you don’t need the raw rows.
+          </div>
+          <div class="fields">
+            <div class="field">
+              <label for="osB">How many groups? (B)</label><input class="input" id="osB" data-save type="number" inputmode="numeric" min="2" step="1" value="6">
+            </div>
+            <div class="field">
+              <label for="osW">Measurements per group (W)</label><input class="input" id="osW" data-save type="number" inputmode="numeric" min="2" step="1" value="5">
+            </div>
+            <div class="field">
+              <label for="osMB">MS between groups — wiggle of group averages</label><input class="input" id="osMB" data-save type="number" inputmode="decimal" step="any" value="11271.5">
+            </div>
+            <div class="field">
+              <label for="osMW">MS within groups — wiggle of repeats</label><input class="input" id="osMW" data-save type="number" inputmode="decimal" step="any" value="2451.25">
+            </div>
+            <div class="field">
+              <label for="osMean">Overall average of all measurements (ȳ)</label><input class="input" id="osMean" data-save type="number" inputmode="decimal" step="any" value="1527.5">
+            </div>
+          </div>
+          <p class="hint">
+            Balanced one-way summary (Proposition 2). Sums of squares are recovered as S(B) = (B−1)·MS(B) and S(W) = B(W−1)·MS(W). For unbalanced data, use raw measurements.
+          </p>
+        </div>
+        <div id="twoRawPanel" hidden>
+          <div class="help-box eli5-only">
+            <strong>How to write it:</strong> one line per single measurement: first factor, second factor, then the number.
+            <div class="mini-ex">Part1 Alice 10.2 Part1 Alice 10.6 Part1 Bob 12.1 Part2 Alice 13.2</div>
+            Every combination must appear, with the same number of repeats. If a combination is missing, this simple version can’t run — use an example below to see the shape.
+          </div>
+          <div class="fields" style="grid-template-columns:1fr">
+            <div class="field">
+              <label for="twoRaw">Measurements — one per line: Factor A &nbsp; Factor B &nbsp; number</label>
+              <textarea class="input" id="twoRaw" data-save spellcheck="false" placeholder="Part1  Alice  10.2&#10;Part1  Alice  10.6&#10;Part1  Bob    12.1&#10;Part2  Alice  13.2"></textarea>
+            </div>
+          </div>
+          <p class="hint">
+            Two-way crossed and <b>balanced</b> only (Proposition 3): every A×B cell must be present with the same number of replicates. This is the complete crossed layout in the paper’s military and automotive examples.
+          </p>
+          <div class="panel-actions">
+            <button type="button" class="btn-ghost" id="fileBtnTwo">Load from file ›</button> <button type="button" class="btn-ghost" id="demoTwoBtn">Show me an example ›</button> <button type="button" class="btn-ghost" id="clearBtnTwo">Clear</button>
+          </div>
+        </div>
+        <div id="twoSummaryPanel" hidden>
+          <div class="help-box eli5-only">
+            <strong>Only use this if you were given these summary numbers.</strong> Name your two factors in words you use (e.g. “Part” and “Operator”), then fill in how many levels you had and the MS values given to you.
+          </div>
+          <div class="fields">
+            <div class="field">
+              <label for="tsAName">First factor name — e.g. Part</label><input class="input" id="tsAName" data-save type="text" value="Part (process)" maxlength="40">
+            </div>
+            <div class="field">
+              <label for="tsBName">Second factor name — e.g. Person / machine</label><input class="input" id="tsBName" data-save type="text" value="Operator (measurement)" maxlength="40">
+            </div>
+            <div class="field">
+              <label for="tsA">How many levels of first factor? (A)</label><input class="input" id="tsA" data-save type="number" inputmode="numeric" min="2" step="1" value="10">
+            </div>
+            <div class="field">
+              <label for="tsB">How many levels of second factor? (B)</label><input class="input" id="tsB" data-save type="number" inputmode="numeric" min="2" step="1" value="3">
+            </div>
+            <div class="field">
+              <label for="tsW">Repeats for every combination (W)</label><input class="input" id="tsW" data-save type="number" inputmode="numeric" min="2" step="1" value="3">
+            </div>
+            <div class="field">
+              <label for="tsMA">MS(A) — wiggle for first factor</label><input class="input" id="tsMA" data-save type="number" inputmode="decimal" step="any" value="437.328">
+            </div>
+            <div class="field">
+              <label for="tsMB">MS(B) — wiggle for second factor</label><input class="input" id="tsMB" data-save type="number" inputmode="decimal" step="any" value="19.633">
+            </div>
+            <div class="field">
+              <label for="tsMAB">MS(AB) — extra wiggle when combined</label><input class="input" id="tsMAB" data-save type="number" inputmode="decimal" step="any" value="2.695">
+            </div>
+            <div class="field">
+              <label for="tsMW">MS(W) — wiggle of repeats</label><input class="input" id="tsMW" data-save type="number" inputmode="decimal" step="any" value="0.51111">
+            </div>
+            <div class="field">
+              <label for="tsMean">Overall average (ȳ)</label><input class="input" id="tsMean" data-save type="number" inputmode="decimal" step="any" value="35.8">
+            </div>
+          </div>
+          <p class="hint">
+            Balanced two-way crossed summary. Expected mean squares: E[MS(W)] = σ²<sub>W</sub> · E[MS(AB)] = σ²<sub>W</sub> + Wσ²<sub>AB</sub> · E[MS(A)] = σ²<sub>W</sub> + Wσ²<sub>AB</sub> + BWσ²<sub>A</sub> · E[MS(B)] = σ²<sub>W</sub> + Wσ²<sub>AB</sub> + AWσ²<sub>B</sub>.
+          </p>
+        </div>
+        <div id="gaugeWrap" hidden>
+          <label class="toggle-row"><input type="checkbox" id="gaugeOn" data-save checked> <span>This is a <b>measuring-process check</b> (Gauge R&amp;R): first factor = the thing being measured, second factor = the measurer / machine</span></label>
+          <div class="help-box eli5-only">
+            Tick this only for the “same parts, different measurers” story. We’ll then also tell you how much of the wiggle is the <b>measuring</b> itself — that’s the part you might want to fix first.
+          </div>
+          <div class="fields" id="tolFields" style="margin-top:10px">
+            <div class="field">
+              <label for="tolLSL">Lowest acceptable value (LSL) — optional</label><input class="input" id="tolLSL" data-save type="number" inputmode="decimal" step="any" placeholder="Leave blank if none">
+            </div>
+            <div class="field">
+              <label for="tolUSL">Highest acceptable value (USL) — optional</label><input class="input" id="tolUSL" data-save type="number" inputmode="decimal" step="any" placeholder="Leave blank if none">
+            </div>
+            <div class="field">
+              <label for="tolK">Spread multiplier (k) — usually 6</label><input class="input" id="tolK" data-save type="number" inputmode="decimal" step="any" value="6">
+            </div>
+          </div>
+          <p class="hint">
+            With both limits, the app also reports the precision-to-tolerance ratio and process capability from Table 4 of the paper.
+          </p>
+        </div>
+        <input type="file" id="fileInput" accept=".csv,.txt,.tsv,.dat,text/plain,text/csv" hidden>
+        <p class="step-label">Check we read your data right</p>
+        <p class="step-help eli5-only">
+          Read this box before you run. If the checklist at the top looks wrong, fix the data above — the ticks tell you what’s missing.
+        </p>
+        <div class="preview" id="dataPreview">—</div>
+        <p class="step-label">Step 3 · Run it</p>
+        <p class="step-help eli5-only">
+          You don’t need to change these settings. 30,000 tries is a good default: it means we re-imagine the wiggle 30,000 times and see what answers come out most often.
+        </p>
+        <div class="settings">
+          <div class="field">
+            <label>How wide a “how unsure are we?” range? (Margin of error)</label>
+            <div class="chiprow">
+              <button type="button" class="chip level-btn" data-level="90">Narrower · 90%</button> <button type="button" class="chip level-btn on" data-level="95">Usual · 95%</button> <button type="button" class="chip level-btn" data-level="99">Wider · 99%</button>
+            </div>
+            <p class="hint eli5-only">Think of this as: “we show the middle lump of answers”. Wider = more cautious.</p>
+          </div>
+          <div class="field">
+            <label>Number of tries (more = smoother answer)</label>
+            <div class="chiprow">
+              <button type="button" class="chip draws-btn" data-draws="10000">10,000 quick</button> <button type="button" class="chip draws-btn on" data-draws="30000">30,000 usual</button> <button type="button" class="chip draws-btn" data-draws="100000">100,000 fine</button>
+            </div>
+          </div>
+          <div class="field tech-only">
+            <label for="seedInput">Seed (reproducible)</label><input class="input" id="seedInput" data-save type="number" inputmode="numeric" step="1" value="20261221">
+          </div>
+          <div class="field eli5-only">
+            <label>Repeat key (same key = same answer — leave as is)</label><input class="input" id="seedInputSimple" type="number" inputmode="numeric" step="1" value="20261221" aria-label="Seed, same as advanced setting">
+            <p class="hint">You can ignore this. It just makes a re-run give exactly the same numbers.</p>
+          </div>
+        </div>
+        <p class="hint tech-only">
+          Unbalanced one-way data solve a Wald equation at every draw, so 100,000 draws take longer there. The paper’s Excel programs used 10⁷ draws; use the largest setting for publication endpoints.
+        </p>
+        <div class="run-row">
+          <button type="button" class="btn-primary" id="runBtn">Run — split the wiggle for me</button> <button type="button" class="btn-ghost" id="cancelBtn" hidden>Cancel</button> <span class="hint run-hint" style="margin:0">Your data stays on this device. Nothing is uploaded.</span>
+        </div>
+        <div class="progress" id="progressWrap" hidden>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-text" id="progressText">Simulating…</div>
+        </div>
+        <div class="form-error" id="formError" role="alert"></div>
+        <div class="status-line" id="statusLine"></div>
+      </section>
+      <section class="tile-white" id="resultsSection" hidden>
+        <h2>Your answer, in plain words first</h2>
+        <p class="sub" id="resultSubtitle"></p>
+        <p class="read-first eli5-only">↓ Read this first — the tables below are the evidence</p>
+        <div id="plainInterp"></div>
+        <div id="problemBox"></div>
+        <div id="keyFindings"></div>
+        <div id="shareWrap" hidden>
+          <h3>Where does the wiggle mostly come from?</h3>
+          <p class="sub eli5-only" style="margin-bottom:8px">
+            The bar adds to 100%. The longest piece is the main story. Start here, not with the tables.
+          </p>
+          <p class="sub tech-only" id="shareSub" style="margin-bottom:8px">
+            Median share of the total variance. Use this to see at a glance which source dominates.
+          </p>
+          <div class="share-bar" id="shareBar"></div>
+          <div class="share-legend" id="shareLegend"></div>
+        </div>
+        <h3>Evidence table · Analysis of variance</h3>
+        <p class="sub eli5-only">
+          You don’t need to memorise this. “Moment estimate” here is the old-fashioned calculation — sometimes it gives an impossible negative answer, which is exactly the problem this app fixes. “Expected mean square” is just which ingredients are mixed into each MS number.
+        </p>
+        <div class="table-wrap" id="anovaWrap"></div>
+        <h3>Estimate + “how unsure are we?” for each piece</h3>
+        <p class="sub">
+          The estimate is the middle answer (median) from 10,000s of imagined re-runs — always sensible (never negative for a wiggle). The range next to it shows how unsure we are <b>for this sample</b>. It is not a promise like a weather forecast.
+        </p>
+        <div class="help-box eli5-only">
+          <strong>How to read one row:</strong> “Wiggle inside a group = 2.45, range 1.8 to 3.4” means: our best single answer is 2.45, and answers around 1.8–3.4 also fit these data well. If the range is wide, we’re less sure — often because you have few groups or few repeats.
+        </div>
+        <div class="table-wrap" id="dpeWrap"></div>
+        <div id="nearZeroNote"></div>
+        <div class="hist-grid" id="histGrid"></div>
+        <p class="hint eli5-only">
+          Each little picture is “all the answers we got, tallied up”. A pile against the left edge (zero) is a hint that piece might really be zero — i.e. no real effect there. A hump away from zero is more reassuring.
+        </p>
+        <div id="gaugeResultsWrap" hidden>
+          <h3>Is the measuring itself the problem?</h3>
+          <p class="sub">
+            Functions of the variance components from Table 4 of the paper, for the starter-motor reading: Factor A = process, Factor B = measurement system.
+          </p>
+          <p class="sub eli5-only">
+            In plain words: γM is “wiggle added by measuring”. If that’s large compared with real differences between parts, improving the measuring may matter more than anything else.
+          </p>
+          <div class="table-wrap" id="gaugeDpeWrap"></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-primary" id="copyBtn">Copy my report (plain + technical)</button> <button type="button" class="btn-ghost" id="csvBtn">Download all imagined answers (CSV) ›</button>
+        </div>
+        <p class="hint" id="resultsMeta"></p>
+      </section>
+      <section class="tile-surface" id="howSection">
+        <h2>Help — words, pictures, and “what do I do next?”</h2>
+        <p class="sub">
+          You never need the paper to use the buttons above. This section is here when you’re curious, or when a result looks odd.
+        </p>
+        <details open>
+          <summary>Read your result in 1 minute (no paper needed)</summary>
+          <div class="details-body">
+            <ol>
+              <li><b>Look at the bar first.</b> Which piece is longest? That’s your main story.</li>
+              <li><b>Then look at the plain-words box.</b> It says that story in a sentence.</li>
+              <li>
+                <b>Check the range, not just the single number.</b> Wide range = “we’re not sure yet” — usually you need more groups or more repeats, not fancier maths.
+              </li>
+              <li>
+                <b>Left-edge pile-up?</b> The little picture piles at zero. That hints that piece may be zero (no real effect). Still report the sensible median given.
+              </li>
+              <li>
+                <b>Don’t over-claim cause.</b> “Linked to” is safe. This maths splits wiggle; it doesn’t prove why groups differ.
+              </li>
+            </ol>
+          </div>
+        </details>
+        <details>
+          <summary>Words used here, in plain English</summary>
+          <div class="details-body">
+            <ul>
+              <li>
+                <b>Variance / “wiggle” (σ²):</b> how spread out numbers are. Bigger = more spread. It can’t be negative — a negative answer is a maths artefact, not a real thing.
+              </li>
+              <li><b>Group (B):</b> things that belong together — batch, day, clinic, oven.</li>
+              <li>
+                <b>Repeat (W):</b> measuring the same thing again. Without repeats we can’t tell real group differences from messy measuring.
+              </li>
+              <li>
+                <b>Mean square (MS):</b> a summary number someone may give you instead of raw rows. It’s (roughly) “wiggle per piece of information”.
+              </li>
+              <li>
+                <b>Margin of error:</b> “how unsure are we for this sample?” A range, not a guarantee of covering a secret true value.
+              </li>
+              <li><b>Median:</b> the middle answer out of all imagined re-runs. Half below, half above.</li>
+              <li>
+                <b>λ² (lambda):</b> a ratio — “group wiggle divided by inside-group wiggle”. Just a way to compare the two pieces.
+              </li>
+            </ul>
+          </div>
+        </details>
+        <details class="tech-only">
+          <summary>Balanced one-way — Proposition 2</summary>
+          <div class="details-body">
+            <ol>
+              <li>
+                Draw the within-class variance from its error pivot: σ²<sub>W(B)</sub> = S<sub>W</sub> / χ² with B(W−1) degrees of freedom.
+              </li>
+              <li>
+                Draw the between-class variance with the <b>conditional</b> pivot: the usual χ² quantile is restricted to u·G(S<sub>B</sub>/σ²<sub>W</sub>) instead of u, because σ²<sub>B</sub> cannot be negative (Dempster conditioning). Equation (6) of the paper.
+              </li>
+              <li>Draw μ = ȳ − √(σ²<sub>B</sub>/B + σ²<sub>W</sub>/(BW)) · z.</li>
+              <li>
+                Repeat. Every draw gives σ²<sub>B</sub>, σ²<sub>W</sub>, their ratio λ², the total variance, the intraclass share, and μ — so any function of them gets a margin of error for free.
+              </li>
+            </ol>
+          </div>
+        </details>
+        <details class="tech-only">
+          <summary>Unbalanced one-way — Propositions 4 and 5 (modified Wald)</summary>
+          <div class="details-body">
+            <p>
+              Wald’s trick reweights the group means with K<sub>b</sub>(λ²) = W<sub>b</sub>/(1+W<sub>b</sub>λ²), making the between mean square a pivot for the ratio λ² = σ²<sub>B</sub>/σ²<sub>W(B)</sub> even with unequal group sizes. The classical version of this pivot is improper: it can demand a negative λ². The Gaussian version conditions the pivot on the observed maximum, F{·}/F{MS(B)/MS(W)} = u₁ (equation 11), so a solution exists for every draw. The app solves that equation by bisection at each simulation step, then σ²<sub>B</sub> = λ²σ²<sub>W(B)</sub> with σ²<sub>W(B)</sub> drawn as above. For μ it uses the exact variance of the weighted grand mean, σ²<sub>B</sub>·Σ(W<sub>b</sub>/W<sub>+</sub>)² + σ²<sub>W</sub>/W<sub>+</sub>.
+            </p>
+          </div>
+        </details>
+        <details class="tech-only">
+          <summary>Two-way crossed, balanced — Proposition 3</summary>
+          <div class="details-body">
+            <p>
+              The ANOVA tree is climbed from the within-cell source upward. σ²<sub>W(AB)</sub> starts from its own χ² pivot; the interaction σ²<sub>AB</sub> is then drawn conditionally on it, and each main effect σ²<sub>A</sub>, σ²<sub>B</sub> is drawn conditionally on the simulated interaction expected mean square — independently, branching from the same parent. This is exactly the tree-walking algorithm of Bennet &amp; Franklin as used in the paper.
+            </p>
+          </div>
+        </details>
+        <details>
+          <summary>Why “margin of error” instead of “confidence interval”?</summary>
+          <div class="details-body">
+            <p class="eli5-only">
+              Old-fashioned intervals try to do two jobs at once and sometimes break: they go below zero, exclude their own answer, or come out empty — impossible results. A margin of error has one honest job: “how precise is this answer for this sample?” Because of that, it always gives a sensible, non-negative answer. When a component is clearly not near zero, the two approaches give almost the same range anyway.
+            </p>
+            <p class="tech-only">
+              A confidence interval has two jobs at once: cover the parameter with a stated probability <i>and</i> indicate precision. Near σ² = 0 those jobs conflict, and the interval wins by breaking: it is truncated at zero, excludes its own point estimate, comes out empty, or expands to the whole parameter space. The paper calls these <b>improper</b> intervals. A margin of error has one job — indicate the precision of this sample’s estimate — so conditioning the pivot (u·F<sub>max</sub> rather than u) always yields a logical, non-negative answer. When a component is clearly away from zero, the two answers nearly coincide, as the paper’s automotive example shows.
+            </p>
+          </div>
+        </details>
+        <details>
+          <summary>Reading the little pictures (histograms)</summary>
+          <div class="details-body">
+            <ul>
+              <li><b>Hump away from zero:</b> reassuring — that piece probably isn’t zero.</li>
+              <li><b>Pile-up at zero:</b> that piece might be zero. Read its single number cautiously.</li>
+              <li>
+                <b>Very long tail to the right:</b> averages can be misleading; that’s why we lead with the middle answer (median).
+              </li>
+              <li><b>Endpoints wobble a bit</b> between re-runs. Same repeat key = same wobble. More tries = less wobble.</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+      <section class="tile-white">
+        <h2>Before you report it — a friendly checklist</h2>
+        <ul class="limit-list">
+          <li>
+            <b>Did you group correctly?</b> The most common beginner mistake is putting the wrong name on a group, or mixing up which repeat belongs to which group. The preview table is your chance to spot it.
+          </li>
+          <li>
+            <b>Do you have repeats?</b> Without at least some repeats inside groups, nobody — with any method — can separate “groups differ” from “measuring is messy”.
+          </li>
+          <li>
+            <b>Are numbers roughly bell-shaped inside a group?</b> Extreme outliers can mislead. If one number looks like a typo, check it first.
+          </li>
+          <li>
+            Two-way here needs <b>every combination present, equally often</b>. Missing combinations need a different method (not in the paper, not in this app).
+          </li>
+          <li>
+            <b>Splitting wiggle isn’t proving cause.</b> “Most wiggle is linked to batch” ≠ “batch causes it” without a proper experiment.
+          </li>
+          <li>
+            Decisions like “should we drop this factor, pool groups, or re-measure?” are yours to make afterwards — the margin of error doesn’t make them for you.
+          </li>
+        </ul>
+        <h3>The paper (for when you’re ready — not required to start)</h3>
+        <p class="citation">
+          André Plante &amp; Michael Plante, “Non-negative Gaussian estimation of variance components in random effects models,” <i>Canadian Journal of Statistics</i> 54(2), 2026, e70051. DOI: 10.1002/cjs.70051. Supplementary material (Excel VBA programs for Proposition 3 and the unbalanced one-way algorithms) is linked from the article page.
+        </p>
+        <div class="panel-actions"><button type="button" class="btn-ghost" id="paperBtn">Open the paper (DOI) ›</button></div>
+      </section>
+      <p class="footer-note">
+        Everything is computed locally in this page as you run it — your measurements are not sent anywhere. Inputs are remembered on this device between visits. This app is an independent implementation for estimation work; always check normality of the measurements and the design assumptions before reporting.
+      </p>
+    </main>
+    <script>
+      (function() {
+        "use strict";
+        const $ = function(id) {
+          return document.getElementById(id);
+        };
+        function reportError(err, where) {
+          try {
+            if (window.tinker && tinker.reportError) tinker.reportError(err, where);
+          } catch (e) {}
+        }
+        var NL = String.fromCharCode(10);
+        var CR = String.fromCharCode(13);
+        function splitLines(text) {
+          return String(text).split(CR).join(NL).split(NL);
+        }
+        function esc(s) {
+          return String(s).replace(/[&<>"']/g, function(c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+        function fmt(v) {
+          if (v === null || v === undefined || isNaN(v)) return "—";
+          if (!isFinite(v)) return v > 0 ? "∞" : "—";
+          if (v === 0) return "0";
+          const a = Math.abs(v);
+          if (a < 1e-4) return v.toExponential(2);
+          let dec = a >= 1000 ? 1 : a >= 100 ? 2 : a >= 10 ? 3 : a >= 1 ? 4 : a >= 0.1 ? 5 : a >= 0.01 ? 6 : 8;
+          return Number(v.toFixed(dec)).toLocaleString("en-US", { maximumFractionDigits: dec });
+        }
+        function fmtMom(v) {
+          return v < 0 ? '<span class="neg">' + fmt(v) + "</span>" : fmt(v);
+        }
+        function fmtPct(v) {
+          return fmt(v * 100) + "%";
+        }
+        function fmtInt(v) {
+          return Math.round(v).toLocaleString("en-US");
+        }
+        function clamp(x, lo, hi) {
+          return x < lo ? lo : (x > hi ? hi : x);
+        }
+
+        /* special functions */
+        function gammaln(z) {
+          const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+          if (z < 0.5) return Math.log(Math.PI) - Math.log(Math.sin(Math.PI * z)) - gammaln(1 - z);
+          z -= 1;
+          let x = c[0];
+          for (let i = 1; i < c.length; i++) x += c[i] / (z + i);
+          const t = z + c.length - 1.5;
+          return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+        }
+        function gammaP(a, x) {
+          if (x <= 0) return 0;
+          if (x < a + 1) {
+            let ap = a, sum = 1 / a, del = sum;
+            for (let n = 1; n <= 1000; n++) {
+              ap += 1;
+              del *= x / ap;
+              sum += del;
+              if (Math.abs(del) < Math.abs(sum) * 1e-14) break;
+            }
+            return clamp(sum * Math.exp(-x + a * Math.log(x) - gammaln(a)), 0, 1);
+          }
+          let b = x + 1 - a, c = 1e300, d = 1 / b, h = d;
+          for (let i = 1; i <= 1000; i++) {
+            const an = -i * (i - a);
+            b += 2;
+            d = an * d + b;
+            if (Math.abs(d) < 1e-300) d = 1e-300;
+            c = b + an / c;
+            if (Math.abs(c) < 1e-300) c = 1e-300;
+            d = 1 / d;
+            const del = d * c;
+            h *= del;
+            if (Math.abs(del - 1) < 1e-14) break;
+          }
+          return clamp(1 - Math.exp(-x + a * Math.log(x) - gammaln(a)) * h, 0, 1);
+        }
+        function betacf(a, b, x) {
+          const MAXIT = 300, EPS = 3e-13, FPMIN = 1e-300;
+          const qab = a + b, qap = a + 1, qam = a - 1;
+          let c = 1, d = 1 - qab * x / qap;
+          if (Math.abs(d) < FPMIN) d = FPMIN;
+          d = 1 / d;
+          let h = d;
+          for (let m = 1; m <= MAXIT; m++) {
+            const m2 = 2 * m;
+            let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+            d = 1 + aa * d;
+            if (Math.abs(d) < FPMIN) d = FPMIN;
+            c = 1 + aa / c;
+            if (Math.abs(c) < FPMIN) c = FPMIN;
+            d = 1 / d;
+            h *= d * c;
+            aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+            d = 1 + aa * d;
+            if (Math.abs(d) < FPMIN) d = FPMIN;
+            c = 1 + aa / c;
+            if (Math.abs(c) < FPMIN) c = FPMIN;
+            d = 1 / d;
+            const del = d * c;
+            h *= del;
+            if (Math.abs(del - 1) < EPS) break;
+          }
+          return h;
+        }
+        function betai(a, b, x) {
+          if (x <= 0) return 0;
+          if (x >= 1) return 1;
+          const bt = Math.exp(gammaln(a + b) - gammaln(a) - gammaln(b) + a * Math.log(x) + b * Math.log(1 - x));
+          if (x < (a + 1) / (a + b + 2)) return clamp(bt * betacf(a, b, x) / a, 0, 1);
+          return clamp(1 - bt * betacf(b, a, 1 - x) / b, 0, 1);
+        }
+        function chi2CDF(x, k) {
+          return gammaP(k / 2, x / 2);
+        }
+        function fCDF(x, d1, d2) {
+          if (x <= 0) return 0;
+          if (!isFinite(x)) return 1;
+          return betai(d1 / 2, d2 / 2, (d1 * x) / (d1 + d2 * x));
+        }
+        function normInv(p) {
+          const a = [-3.969683028665376e01, 2.209460984245205e02, -2.759285984469534e02, 1.383577518672690e02, -3.066479806614716e01, 2.506628277459239e00];
+          const b = [-5.447609879822406e01, 1.615858368580409e02, -1.556989798598866e02, 6.680131188771972e01, -1.328068155288572e01];
+          const c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e00, -2.549732539343734e00, 4.374664141464968e00, 2.938163982698783e00];
+          const d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e00, 3.754408661907416e00];
+          const plow = 0.02425, phigh = 1 - plow;
+          let q, r;
+          if (p < plow) {
+            q = Math.sqrt(-2 * Math.log(p));
+            return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+          }
+          if (p > phigh) {
+            q = Math.sqrt(-2 * Math.log(1 - p));
+            return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+          }
+          q = p - 0.5;
+          r = q * q;
+          return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+        }
+        function chi2QuantileRobust(p, k) {
+          if (p <= 0) return 0;
+          if (p >= 1) return Infinity;
+          let lo = 0, hi = Math.max(k, 1);
+          while (chi2CDF(hi, k) < p && hi < 1e15) hi *= 2;
+          for (let i = 0; i < 80; i++) {
+            const mid = (lo + hi) / 2;
+            if (chi2CDF(mid, k) < p) lo = mid; else hi = mid;
+          }
+          return (lo + hi) / 2;
+        }
+        function chi2QuantileFast(p, k) {
+          if (p <= 0) return 0;
+          if (p >= 1) return Infinity;
+          const z = normInv(p);
+          const t = 1 - 2 / (9 * k) + z * Math.sqrt(2 / (9 * k));
+          let x = t > 0 ? k * t * t * t : Math.max(k * 0.005, 1e-9);
+          if (!(x > 0) || !isFinite(x)) x = Math.max(k, 1e-9);
+          const lg = gammaln(k / 2);
+          for (let i = 0; i < 7; i++) {
+            const cdf = gammaP(k / 2, x / 2);
+            const logpdf = (k / 2 - 1) * Math.log(x) - x / 2 - (k / 2) * Math.log(2) - lg;
+            const pdf = Math.exp(logpdf);
+            if (!(pdf > 0) || !isFinite(pdf)) break;
+            let step = (cdf - p) / pdf;
+            let xn = x - step;
+            if (!(xn > 0) || !isFinite(xn)) xn = x / 2;
+            x = xn;
+            if (Math.abs(step) < 1e-11 * x) break;
+          }
+          if (!(x > 0) || !isFinite(x)) x = chi2QuantileRobust(p, k);
+          return x;
+        }
+        function fQuantile(p, d1, d2, iters) {
+          if (p <= 0) return 0;
+          if (p >= 1) return Infinity;
+          iters = iters || 70;
+          let lo = 0, hi = 1;
+          while (fCDF(hi, d1, d2) < p && hi < 1e15) hi *= 2;
+          for (let i = 0; i < iters; i++) {
+            const mid = (lo + hi) / 2;
+            if (fCDF(mid, d1, d2) < p) lo = mid; else hi = mid;
+          }
+          return (lo + hi) / 2;
+        }
+
+        /* seeded RNG */
+        let rngS = 1, spare = null;
+        function setSeed(seed) {
+          rngS = (seed >>> 0) || 0x9e3779b9;
+          spare = null;
+        }
+        function randU() {
+          rngS |= 0;
+          rngS = rngS + 0x6D2B79F5 | 0;
+          let t = Math.imul(rngS ^ rngS >>> 15, 1 | rngS);
+          t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+          return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        }
+        function randn() {
+          if (spare !== null) {
+            const v = spare;
+            spare = null;
+            return v;
+          }
+          let u = 0, v = 0, s = 0;
+          do {
+            u = randU() * 2 - 1;
+            v = randU() * 2 - 1;
+            s = u * u + v * v;
+          } while (s >= 1 || s === 0);
+          const mul = Math.sqrt(-2 * Math.log(s) / s);
+          spare = v * mul;
+          return u * mul;
+        }
+        function randGamma(shape) {
+          if (shape < 1) {
+            let u = randU();
+            if (u < 1e-300) u = 1e-300;
+            return randGamma(shape + 1) * Math.pow(u, 1 / shape);
+          }
+          const d = shape - 1 / 3, c = 1 / Math.sqrt(9 * d);
+          while (true) {
+            const x = randn();
+            let v = 1 + c * x;
+            if (v <= 0) continue;
+            v = v * v * v;
+            const u = randU();
+            if (u < 1 - 0.0331 * x * x * x * x) return d * v;
+            if (Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v;
+          }
+        }
+        function randChi2(k) {
+          let v = 0, guard = 0;
+          do {
+            v = 2 * randGamma(k / 2);
+            guard++;
+          } while ((!(v > 0) || !isFinite(v)) && guard < 50);
+          return v;
+        }
+
+        /* app state */
+        let mode = "oneway", kind = "summary";
+        let appLevel = 95, appDraws = 30000;
+        let running = false, cancelled = false;
+        let lastReport = "", lastDefs = null, lastMeta = null, lastPlain = "";
+        const els = {
+          modeOne: $("modeOnewayBtn"),
+          modeTwo: $("modeTwowayBtn"),
+          kindRaw: $("kindRawBtn"),
+          kindSum: $("kindSummaryBtn"),
+          oneRawPanel: $("oneRawPanel"),
+          oneSumPanel: $("oneSummaryPanel"),
+          twoRawPanel: $("twoRawPanel"),
+          twoSumPanel: $("twoSummaryPanel"),
+          gaugeWrap: $("gaugeWrap"),
+          gaugeOn: $("gaugeOn"),
+          tolFields: $("tolFields"),
+          presetRow: $("presetRow"),
+          presetLabel: $("presetLabel"),
+          modeDesc: $("modeDesc"),
+          modeDescSimple: $("modeDescSimple"),
+          preview: $("dataPreview"),
+          error: $("formError"),
+          status: $("statusLine"),
+          runBtn: $("runBtn"),
+          cancelBtn: $("cancelBtn"),
+          progressWrap: $("progressWrap"),
+          progressFill: $("progressFill"),
+          progressText: $("progressText"),
+          results: $("resultsSection"),
+          resultSub: $("resultSubtitle"),
+          problemBox: $("problemBox"),
+          plainInterp: $("plainInterp"),
+          keyFindings: $("keyFindings"),
+          shareWrap: $("shareWrap"),
+          shareBar: $("shareBar"),
+          shareLegend: $("shareLegend"),
+          anovaWrap: $("anovaWrap"),
+          dpeWrap: $("dpeWrap"),
+          histGrid: $("histGrid"),
+          nearZero: $("nearZeroNote"),
+          gaugeResultsWrap: $("gaugeResultsWrap"),
+          gaugeDpeWrap: $("gaugeDpeWrap"),
+          copyBtn: $("copyBtn"),
+          csvBtn: $("csvBtn"),
+          resultsMeta: $("resultsMeta"),
+          fileInput: $("fileInput"),
+          simpleMode: $("simpleMode"),
+          scenarioOne: $("scenarioOneBtn"),
+          scenarioTwo: $("scenarioTwoBtn")
+        };
+        function applySettingsUI() {
+          document.querySelectorAll(".level-btn").forEach(function(b) {
+            const on = Number(b.getAttribute("data-level")) === appLevel;
+            b.classList.toggle("on", on);
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+          document.querySelectorAll(".draws-btn").forEach(function(b) {
+            const on = Number(b.getAttribute("data-draws")) === appDraws;
+            b.classList.toggle("on", on);
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+          if (els.scenarioOne) els.scenarioOne.classList.toggle("on", mode === "oneway");
+          if (els.scenarioTwo) els.scenarioTwo.classList.toggle("on", mode === "twoway");
+        }
+        function applySimpleMode() {
+          const simple = els.simpleMode ? els.simpleMode.checked : true;
+          document.body.classList.toggle("technical", !simple);
+          /* sync simple seed box with technical one */
+          const a = $("seedInput"), b = $("seedInputSimple");
+          if (a && b) {
+            a.value = b.value;
+          }
+        }
+
+        /* field parsing helpers */
+        function parseNumStr(s) {
+          s = String(s).trim().replace(/\s+/g, "");
+          if (s === "") return NaN;
+          if (s.indexOf(",") >= 0 && s.indexOf(".") >= 0) s = s.replace(/,/g, "");
+          else s = s.replace(",", ".");
+          return Number(s);
+        }
+        function fieldNum(id, label) {
+          const v = parseNumStr($(id).value);
+          if (!isFinite(v)) throw new Error(label + " needs a number. Check that box above — it’s empty or has letters in it.");
+          return v;
+        }
+        function fieldInt(id, label, min) {
+          const v = fieldNum(id, label);
+          if (!Number.isInteger(v)) throw new Error(label + " must be a whole number (no decimals).");
+          if (v < min) throw new Error(label + " must be at least " + min + ". You need at least " + min + " to compare anything.");
+          return v;
+        }
+        function isNumTok(t) {
+          return t !== "" && isFinite(Number(t));
+        }
+        function tokenize(line) {
+          return line.trim().split(/[\s,;]+/).filter(Boolean);
+        }
+
+        /* one-way parsing */
+        function parseOneRaw(text) {
+          const lines = splitLines(text).map(function(l) {
+            return l.trim();
+          }).filter(function(l) {
+            return l !== "" && l.charAt(0) !== "#";
+          });
+          if (lines.length === 0) throw new Error("No data yet — paste your measurements above. Example: one line per group, group name first, then numbers. Or tap “Show me an example”.");
+          const tokLines = lines.map(tokenize);
+          const groups = [];
+          const byLabel = new Map();
+          function addVal(label, v) {
+            if (!byLabel.has(label)) {
+              const g = { label: label, values: [] };
+              byLabel.set(label, g);
+              groups.push(g);
+            }
+            byLabel.get(label).values.push(v);
+          }
+          const firstToks = tokLines.map(function(t) {
+            return t[0];
+          });
+          const hasLabelLine = tokLines.some(function(t) {
+            return t.length >= 2 && !isNumTok(t[0]) && t.slice(1).every(isNumTok);
+          });
+          const allNumeric = tokLines.every(function(t) {
+            return t.every(isNumTok);
+          });
+          if (hasLabelLine) {
+            tokLines.forEach(function(t, i) {
+              if (t.length >= 2 && t.slice(1).every(isNumTok)) {
+                const lab = t[0];
+                for (let j = 1; j < t.length; j++) addVal(lab, Number(t[j]));
+              }
+              else if (i === 0) { }
+              else throw new Error("Line " + (i + 1) + " doesn’t look right. Each line should be: group name (one word, no spaces), then its numbers. Example: BatchA 10 11 9");
+            });
+          } else if (allNumeric) {
+            const distinctFirst = new Set(firstToks);
+            const twoColCat = tokLines.every(function(t) {
+              return t.length === 2;
+            }) && tokLines.length >= 4 && distinctFirst.size < tokLines.length;
+            if (twoColCat) {
+              tokLines.forEach(function(t) {
+                addVal(t[0], Number(t[1]));
+              });
+            } else {
+              const ncol = tokLines[0].length;
+              if (ncol < 2) throw new Error("That looks like one long list, not groups. We need at least 2 groups to compare. Put a one-word group name at the start of each line, like “BatchA 10 11 9”.");
+              tokLines.forEach(function(t, i) {
+                if (t.length !== ncol) throw new Error("Row " + (i + 1) + " has a different number of columns than row 1. For unequal group sizes, use the labelled format: group name first on each line.");
+              });
+              for (let c = 0; c < ncol; c++) {
+                const g = { label: "Group " + (c + 1), values: [] };
+                tokLines.forEach(function(t) {
+                  g.values.push(Number(t[c]));
+                });
+                groups.push(g);
+              }
+            }
+          } else {
+            throw new Error("We couldn’t read that format. Try this: one line per group, a one-word name first, then numbers separated by spaces — e.g. BatchA 10 11 9");
+          }
+          const gs = groups.filter(function(g) {
+            return g.values.length > 0;
+          });
+          if (gs.length < 2) throw new Error("We found fewer than 2 groups. You need at least 2 groups to compare — add another line with a different group name.");
+          return gs;
+        }
+        function computeOneRaw(groups) {
+          const B = groups.length;
+          let Wplus = 0, SW = 0, sumNW = 0;
+          const enriched = groups.map(function(g) {
+            const n = g.values.length;
+            let s = 0;
+            for (const v of g.values) s += v;
+            const mean = s / n;
+            let ss = 0;
+            for (const v of g.values) ss += (v - mean) * (v - mean);
+            Wplus += n;
+            SW += ss;
+            sumNW += n * mean;
+            return { label: g.label, values: g.values, n: n, mean: mean };
+          });
+          const ybarW = sumNW / Wplus;
+          let SB = 0, sumN2 = 0;
+          enriched.forEach(function(g) {
+            SB += g.n * (g.mean - ybarW) * (g.mean - ybarW);
+            sumN2 += g.n * g.n;
+          });
+          const dfB = B - 1, dfW = Wplus - B;
+          if (dfW <= 0) throw new Error("You need some repeats. Right now each group may have only one measurement, so we can’t tell “groups really differ” from “measuring is messy”. Add a second measurement to at least 2 groups. (Technical: within-group df must be > 0.)");
+          if (!(SB > 0)) throw new Error("All group averages are exactly the same, so there’s no between-group wiggle to split. Check the data — did a group name get copied wrongly?");
+          if (!(SW > 0)) throw new Error("Repeats inside every group are identical, so inside-group wiggle is zero and the maths breaks down. Check the data — are repeats really identical, or copied by mistake?");
+          const balanced = enriched.every(function(g) {
+            return g.n === enriched[0].n;
+          });
+          const Wc = balanced ? enriched[0].n : null;
+          const n0 = (Wplus - sumN2 / Wplus) / dfB;
+          return {
+            source: "raw",
+            groups: enriched,
+            B: B,
+            Wc: Wc,
+            Wplus: Wplus,
+            SB: SB,
+            SW: SW,
+            MB: SB / dfB,
+            MW: SW / dfW,
+            dfB: dfB,
+            dfW: dfW,
+            grandMean: ybarW,
+            balanced: balanced,
+            n0: n0,
+            momentB: (SB / dfB - SW / dfW) / n0
+          };
+        }
+        function parseOne() {
+          if (kind === "raw") return computeOneRaw(parseOneRaw($("oneRaw").value));
+          const B = fieldInt("osB", "How many groups", 2);
+          const W = fieldInt("osW", "Measurements per group", 2);
+          const MB = fieldNum("osMB", "MS between groups");
+          const MW = fieldNum("osMW", "MS within groups");
+          const mean = fieldNum("osMean", "Overall average");
+          if (!(MB > 0)) throw new Error("MS between groups must be bigger than zero. Check that number — zero means all group averages were identical.");
+          if (!(MW > 0)) throw new Error("MS within groups must be bigger than zero. Zero would mean repeats never differ, which breaks the maths. Check that number.");
+          const dfB = B - 1, dfW = B * (W - 1);
+          return {
+            source: "summary",
+            groups: null,
+            B: B,
+            Wc: W,
+            Wplus: B * W,
+            SB: dfB * MB,
+            SW: dfW * MW,
+            MB: MB,
+            MW: MW,
+            dfB: dfB,
+            dfW: dfW,
+            grandMean: mean,
+            balanced: true,
+            n0: W,
+            momentB: (MB - MW) / W
+          };
+        }
+
+        /* two-way parsing */
+        function parseTwoRaw(text) {
+          const lines = splitLines(text).map(function(l) {
+            return l.trim();
+          }).filter(function(l) {
+            return l !== "" && l.charAt(0) !== "#";
+          });
+          if (lines.length === 0) throw new Error("No data yet — paste measurements above, one per line: first factor, second factor, number. Or tap “Show me an example”.");
+          const tokLines = lines.map(tokenize);
+          const cells = new Map();
+          const Alevels = [], Blevels = [];
+          const seenA = new Set(), seenB = new Set();
+          const SEP = String.fromCharCode(31);
+          tokLines.forEach(function(t, i) {
+            if (t.length >= 3 && isNumTok(t[t.length - 1])) {
+              const a = t[0], b = t.slice(1, t.length - 1).join("_"), v = Number(t[t.length - 1]);
+              const key = a + SEP + b;
+              if (!cells.has(key)) cells.set(key, { a: a, b: b, values: [] });
+              cells.get(key).values.push(v);
+              if (!seenA.has(a)) {
+                seenA.add(a);
+                Alevels.push(a);
+              }
+              if (!seenB.has(b)) {
+                seenB.add(b);
+                Blevels.push(b);
+              }
+            } else if (i === 0) { }
+            else throw new Error("Line " + (i + 1) + " doesn’t look right. Each line should be: first thing, second thing, number — e.g. Part1 Alice 10.2");
+          });
+          const A = Alevels.length, B = Blevels.length;
+          if (A < 2 || B < 2) throw new Error("This two-way version needs at least 2 levels of each factor (e.g. at least 2 parts and at least 2 people/machines).");
+          if (cells.size !== A * B) throw new Error("Some combinations are missing: we found " + cells.size + " of " + (A * B) + " combinations. This simple version needs every combination measured. Check for a typo in a name — one different spelling creates a “new” level by mistake.");
+          let Wrep = null;
+          cells.forEach(function(c) {
+            if (Wrep === null) Wrep = c.values.length; else if (c.values.length !== Wrep) Wrep = -1;
+          });
+          if (Wrep < 2) throw new Error("Every combination needs the same number of repeats, at least 2. Right now counts differ or are 1. Add the missing repeats, or tap “Show me an example” to see the expected shape.");
+          let total = 0, sum = 0;
+          cells.forEach(function(c) {
+            c.n = c.values.length;
+            c.mean = 0;
+            c.values.forEach(function(v) {
+              c.mean += v;
+              sum += v;
+            });
+            c.mean /= c.n;
+            total += c.n;
+          });
+          const cellsList = [];
+          cells.forEach(function(c) {
+            cellsList.push({ a: c.a, b: c.b, mean: c.mean, n: c.n });
+          });
+          const grand = sum / total;
+          const meanA = {}, meanB = {};
+          Alevels.forEach(function(a) {
+            let s = 0, n = 0;
+            cells.forEach(function(c) {
+              if (c.a === a) {
+                s += c.mean * c.n;
+                n += c.n;
+              }
+            });
+            meanA[a] = s / n;
+          });
+          Blevels.forEach(function(b) {
+            let s = 0, n = 0;
+            cells.forEach(function(c) {
+              if (c.b === b) {
+                s += c.mean * c.n;
+                n += c.n;
+              }
+            });
+            meanB[b] = s / n;
+          });
+          let SSA = 0, SSB = 0, SSAB = 0, SSW = 0;
+          Alevels.forEach(function(a) {
+            SSA += B * Wrep * (meanA[a] - grand) * (meanA[a] - grand);
+          });
+          Blevels.forEach(function(b) {
+            SSB += A * Wrep * (meanB[b] - grand) * (meanB[b] - grand);
+          });
+          cells.forEach(function(c) {
+            const resid = c.mean - meanA[c.a] - meanB[c.b] + grand;
+            SSAB += Wrep * resid * resid;
+            c.values.forEach(function(v) {
+              SSW += (v - c.mean) * (v - c.mean);
+            });
+          });
+          [ ["first factor", SSA], ["second factor", SSB], ["combination", SSAB], ["repeats", SSW] ].forEach(function(p) {
+            if (!(p[1] > 0)) throw new Error("The " + p[0] + " wiggle is exactly zero, which breaks the maths. Check the data — averages may have been copied wrongly.");
+          });
+          return {
+            source: "raw",
+            AName: "First factor",
+            BName: "Second factor",
+            Alevels: Alevels,
+            Blevels: Blevels,
+            cellsList: cellsList,
+            A: A,
+            B: B,
+            Wrep: Wrep,
+            SSA: SSA,
+            SSB: SSB,
+            SSAB: SSAB,
+            SSW: SSW,
+            MSA: SSA / (A - 1),
+            MSB: SSB / (B - 1),
+            MSAB: SSAB / ((A - 1) * (B - 1)),
+            MSW: SSW / (A * B * (Wrep - 1)),
+            dfA: A - 1,
+            dfB: B - 1,
+            dfAB: (A - 1) * (B - 1),
+            dfW: A * B * (Wrep - 1),
+            grandMean: grand,
+            N: total
+          };
+        }
+        function parseTwo() {
+          if (kind === "raw") return parseTwoRaw($("twoRaw").value);
+          const AName = $("tsAName").value.trim() || "First factor";
+          const BName = $("tsBName").value.trim() || "Second factor";
+          const A = fieldInt("tsA", "Levels of first factor", 2), B = fieldInt("tsB", "Levels of second factor", 2), W = fieldInt("tsW", "Repeats per combination", 2);
+          const MSA = fieldNum("tsMA", "MS(A)"), MSB = fieldNum("tsMB", "MS(B)"), MSAB = fieldNum("tsMAB", "MS(AB)"), MSW = fieldNum("tsMW", "MS(W)");
+          const mean = fieldNum("tsMean", "Overall average");
+          [ ["MS(A)", MSA], ["MS(B)", MSB], ["MS(AB)", MSAB], ["MS(W)", MSW] ].forEach(function(p) {
+            if (!(p[1] > 0)) throw new Error(p[0] + " must be bigger than zero. Check that number.");
+          });
+          return {
+            source: "summary",
+            AName: AName,
+            BName: BName,
+            Alevels: null,
+            Blevels: null,
+            cellsList: null,
+            A: A,
+            B: B,
+            Wrep: W,
+            SSA: (A - 1) * MSA,
+            SSB: (B - 1) * MSB,
+            SSAB: (A - 1) * (B - 1) * MSAB,
+            SSW: A * B * (W - 1) * MSW,
+            MSA: MSA,
+            MSB: MSB,
+            MSAB: MSAB,
+            MSW: MSW,
+            dfA: A - 1,
+            dfB: B - 1,
+            dfAB: (A - 1) * (B - 1),
+            dfW: A * B * (W - 1),
+            grandMean: mean,
+            N: A * B * W
+          };
+        }
+
+        /* checklist helper */
+        function checklistHTML(items) {
+          let h = '<ul class="checklist">';
+          items.forEach(function(it) {
+            h += '<li><span class="' + (it.ok ? "ok" : "bad") + '">' + (it.ok ? "✓" : "✕") + '</span> ' + esc(it.t) + "</li>";
+          });
+          h += "</ul>";
+          return h;
+        }
+        function groupSD(g) {
+          if (!g.values || g.values.length < 2) return 0;
+          let ss = 0;
+          for (const v of g.values) ss += (v - g.mean) * (v - g.mean);
+          return Math.sqrt(ss / (g.values.length - 1));
+        }
+        function updatePreview() {
+          try {
+            if (mode === "oneway") {
+              const p = parseOne();
+              const checks = [
+                { ok: p.B >= 2, t: p.B + " groups found — good, we can compare groups." },
+                { ok: p.Wplus >= 4, t: fmtInt(p.Wplus) + " measurements in total." },
+                {
+                  ok: p.dfW > 0,
+                  t: p.dfW > 0 ? ("You have repeats inside groups (" + p.dfW + " spare measurements), so we can separate measuring-mess from real group differences.") : ("No repeats yet — add more measurements per group.")
+                },
+                {
+                  ok: p.balanced,
+                  t: p.balanced ? ("Every group has W = " + p.Wc + " measurements — neat and even.") : ("Groups have different counts (" + (p.groups ? p.groups.map(function(g) {
+                    return g.n;
+                  }).join(", ") : "summary") + ") — that’s allowed; we’ll use the unequal-size method.")
+                },
+                {
+                  ok: p.momentB >= 0,
+                  t: p.momentB >= 0 ? ("Old-fashioned group wiggle is sensible (not negative).") : ("Old-fashioned group wiggle comes out negative (" + fmt(p.momentB) + ") — impossible in real life. Don’t panic: that’s a known flaw of the old method, and this app fixes it. Your result will still be sensible.")
+                }
+              ];
+              let h = "<b>In plain words:</b> I read your data as <b>" + p.B + " groups</b>, " + fmtInt(p.Wplus) + " measurements in total, overall average " + fmt(p.grandMean) + ".";
+              h += checklistHTML(checks);
+              h += "<br><span class='tech-only'>Parsed: " + p.B + " groups · " + (p.balanced ? ("balanced, W = " + p.Wc) : ("unbalanced")) + " · df between " + p.dfB + ", within " + p.dfW + " · MS(B) = " + fmt(p.MB) + " · MS(W(B)) = " + fmt(p.MW) + "</span>";
+              h += "<br>Moment estimate (old-fashioned, σ̂²<sub>B</sub>) = " + (p.momentB < 0 ? fmtMom(p.momentB) + " — negative, see checklist" : fmt(p.momentB));
+              if (p.groups) {
+                h += '<div class="preview-table"><table><thead><tr><th>Group</th><th class="num">Measurements (n)</th><th class="num">Average</th><th class="num">Spread (SD)</th></tr></thead><tbody>';
+                p.groups.forEach(function(g) {
+                  h += "<tr><td>" + esc(g.label) + '</td><td class="num" data-label="Measurements (n)">' + g.n + '</td><td class="num" data-label="Average (mean)">' + fmt(g.mean) + '</td><td class="num" data-label="Spread (SD)">' + fmt(groupSD(g)) + "</td></tr>";
+                });
+                h += "</tbody></table></div>" + '<p class="hint" style="margin-top:6px">👀 Check this table against your original data. Wrong group name = wrong answer. Everything match? Then tap Run below.</p>';
+              } else {
+                h += '<p class="hint" style="margin-top:6px">No raw rows in summary mode — if these summary numbers came from someone else, double-check you copied them into the right boxes above.</p>';
+              }
+              els.preview.innerHTML = h;
+            } else {
+              const p = parseTwo();
+              const mA = (p.MSA - p.MSAB) / (p.B * p.Wrep), mB = (p.MSB - p.MSAB) / (p.A * p.Wrep), mAB = (p.MSAB - p.MSW) / p.Wrep;
+              const checks = [
+                {
+                  ok: true,
+                  t: esc(p.AName) + ": " + p.A + " levels · " + esc(p.BName) + ": " + p.B + " levels."
+                },
+                {
+                  ok: true,
+                  t: "Every combination is present, " + p.Wrep + " times each — " + fmtInt(p.N) + " measurements in total. Good."
+                },
+                {
+                  ok: mA >= 0 && mB >= 0 && mAB >= 0,
+                  t: (mA >= 0 && mB >= 0 && mAB >= 0) ? "Old-fashioned estimates are all sensible (not negative)." : ("Old-fashioned estimate negative for " + ([mA < 0 ? "first factor" : "", mB < 0 ? "second factor" : "", mAB < 0 ? "combination" : ""].filter(Boolean).join(", ")) + " — a known flaw this app fixes. Your result will still be sensible.")
+                }
+              ];
+              let h = "<b>In plain words:</b> I read your data as <b>" + esc(p.AName) + "</b> (" + p.A + " levels) × <b>" + esc(p.BName) + "</b> (" + p.B + " levels), " + p.Wrep + " repeats for every combination, overall average " + fmt(p.grandMean) + ".";
+              h += checklistHTML(checks);
+              h += "<br><span class='tech-only'>MS(A) = " + fmt(p.MSA) + " · MS(B) = " + fmt(p.MSB) + " · MS(AB) = " + fmt(p.MSAB) + " · MS(W) = " + fmt(p.MSW) + "</span>";
+              h += "<br>Old-fashioned estimates: first factor " + fmtMom(mA) + " · second factor " + fmtMom(mB) + " · combination " + fmtMom(mAB);
+              if (p.cellsList && p.A <= 10 && p.B <= 10) {
+                const SEP2 = String.fromCharCode(31);
+                const map = {};
+                p.cellsList.forEach(function(c) {
+                  map[c.a + SEP2 + c.b] = c.mean;
+                });
+                h += '<div class="preview-table"><table><thead><tr><th>Average for each combination</th>';
+                p.Blevels.forEach(function(b) {
+                  h += '<th class="num">' + esc(b) + "</th>";
+                });
+                h += "</tr></thead><tbody>";
+                p.Alevels.forEach(function(a) {
+                  h += "<tr><td>" + esc(a) + "</td>";
+                  p.Blevels.forEach(function(b) {
+                    h += '<td class="num" data-label="' + esc(b) + '">' + fmt(map[a + SEP2 + b]) + "</td>";
+                  });
+                  h += "</tr>";
+                });
+                h += "</tbody></table></div>" + '<p class="hint" style="margin-top:6px">👀 Check these averages against your data. Match? Then tap Run below.</p>';
+              }
+              els.preview.innerHTML = h;
+            }
+            els.preview.classList.remove("is-error");
+            els.preview.style.display = "";
+          } catch (e) {
+            els.preview.innerHTML = "<b>We need a small fix first:</b><br>" + esc(e.message) + '<br><span style="color:var(--ds-secondary)">Tip: tap an example above to see a working shape, then copy that shape with your numbers.</span>';
+            els.preview.classList.add("is-error");
+          }
+        }
+
+        /* ratio: classical vs Gaussian analytic */
+        function MbStar(lambda, sizes, means) {
+          const B = sizes.length;
+          let Kp = 0, num = 0;
+          const Ks = new Array(B);
+          for (let b = 0; b < B; b++) {
+            Ks[b] = sizes[b] / (1 + sizes[b] * lambda);
+            Kp += Ks[b];
+            num += Ks[b] * means[b];
+          }
+          const ystar = num / Kp;
+          let SS = 0;
+          for (let b = 0; b < B; b++) {
+            const d = means[b] - ystar;
+            SS += Ks[b] * d * d;
+          }
+          return SS / (B - 1);
+        }
+        function solveLambdaForTarget(target, sizes, means, MB) {
+          if (!(target < MB)) return 0;
+          if (!(target > 0)) return Infinity;
+          let lo = 0, hi = 1;
+          while (MbStar(hi, sizes, means) > target && hi < 1e15) hi *= 2;
+          for (let i = 0; i < 55; i++) {
+            const mid = (lo + hi) / 2;
+            if (MbStar(mid, sizes, means) > target) lo = mid; else hi = mid;
+          }
+          return (lo + hi) / 2;
+        }
+        function ratioInfo(p, alpha) {
+          const a2 = alpha / 2, d1 = p.dfB, d2 = p.dfW, V = p.MB / p.MW;
+          const Fmax = fCDF(V, d1, d2);
+          let point, rawLo, rawHi, hasLo = true, hasHi = true, meLo, meHi;
+          if (p.balanced) {
+            point = (V - 1) / p.Wc;
+            const fqHi = fQuantile(1 - a2, d1, d2, 80), fqLo = fQuantile(a2, d1, d2, 80);
+            rawLo = (V / fqHi - 1) / p.Wc;
+            rawHi = (V / fqLo - 1) / p.Wc;
+            meLo = (V / fQuantile((1 - a2) * Fmax, d1, d2, 80) - 1) / p.Wc;
+            meHi = (V / fQuantile(a2 * Fmax, d1, d2, 80) - 1) / p.Wc;
+          } else {
+            const sizes = p.groups.map(function(g) {
+              return g.n;
+            }), means = p.groups.map(function(g) {
+              return g.mean;
+            });
+            point = p.momentB / p.MW;
+            const tLo = p.MW * fQuantile(1 - a2, d1, d2, 80), tHi = p.MW * fQuantile(a2, d1, d2, 80);
+            hasLo = tLo <= p.MB;
+            hasHi = tHi <= p.MB;
+            rawLo = hasLo ? solveLambdaForTarget(tLo, sizes, means, p.MB) : 0;
+            rawHi = hasHi ? solveLambdaForTarget(tHi, sizes, means, p.MB) : NaN;
+            meLo = solveLambdaForTarget(p.MW * fQuantile((1 - a2) * Fmax, d1, d2, 80), sizes, means, p.MB);
+            meHi = solveLambdaForTarget(p.MW * fQuantile(a2 * Fmax, d1, d2, 80), sizes, means, p.MB);
+          }
+          const empty = p.balanced ? (rawHi < 0) : (!hasHi);
+          const truncated = p.balanced ? (rawLo < 0 && !empty) : (!hasLo && hasHi);
+          return {
+            V: V,
+            Fmax: Fmax,
+            point: point,
+            rawLo: rawLo,
+            rawHi: rawHi,
+            empty: empty,
+            truncated: truncated,
+            classicalLo: Math.max(0, rawLo),
+            classicalHi: rawHi,
+            meLo: Math.max(0, meLo),
+            meHi: meHi,
+            hasLo: hasLo,
+            hasHi: hasHi
+          };
+        }
+
+        /* simulation draws */
+        function conditionalVC(S, df, Eprev, coeff) {
+          const Gmax = chi2CDF(S / Eprev, df);
+          let q = randU() * Gmax;
+          q = clamp(q, 1e-13, 1 - 1e-13);
+          let chiQ = chi2QuantileFast(q, df);
+          if (!(chiQ > 0) || !isFinite(chiQ)) chiQ = chi2QuantileRobust(q, df);
+          const v = (S / chiQ - Eprev) / coeff;
+          return v > 0 ? v : 0;
+        }
+        function makeOneDefs(p, withGauge) {
+          return [
+            {
+              key: "sigmaW",
+              label: "Wiggle inside a group — repeats of the same group (σ²W(B))",
+              kind: "variance"
+            },
+            {
+              key: "sigmaB",
+              label: "Wiggle between groups — groups really differing (σ²B)",
+              kind: "variance"
+            },
+            {
+              key: "lambda",
+              label: "Comparison: between ÷ inside (λ² = σ²B / σ²W(B))",
+              kind: "ratio"
+            },
+            {
+              key: "total",
+              label: "Total wiggle (between + inside)",
+              kind: "variance"
+            },
+            {
+              key: "icc",
+              label: "Share of total wiggle due to groups",
+              kind: "proportion"
+            },
+            { key: "mu", label: "Overall average (μ)", kind: "mean" }
+          ];
+        }
+        function makeTwoDefs(p, tol) {
+          const An = p.AName, Bn = p.BName;
+          return [
+            {
+              key: "sigmaA",
+              label: "Wiggle due to " + An + " (σ²A)",
+              kind: "variance",
+              group: "main"
+            },
+            {
+              key: "sigmaB",
+              label: "Wiggle due to " + Bn + " (σ²B)",
+              kind: "variance",
+              group: "main"
+            },
+            {
+              key: "sigmaAB",
+              label: "Extra wiggle when the two combine (σ²AB)",
+              kind: "variance",
+              group: "main"
+            },
+            {
+              key: "sigmaW",
+              label: "Wiggle of repeats — same combination measured again (σ²W(AB))",
+              kind: "variance",
+              group: "main"
+            },
+            {
+              key: "total",
+              label: "Total wiggle (everything added up)",
+              kind: "variance",
+              group: "main"
+            },
+            {
+              key: "propA",
+              label: "Share of total — " + An,
+              kind: "proportion",
+              group: "main"
+            },
+            {
+              key: "propB",
+              label: "Share of total — " + Bn,
+              kind: "proportion",
+              group: "main"
+            },
+            {
+              key: "propAB",
+              label: "Share of total — combination",
+              kind: "proportion",
+              group: "main"
+            },
+            {
+              key: "propW",
+              label: "Share of total — repeats",
+              kind: "proportion",
+              group: "main"
+            },
+            { key: "mu", label: "Overall average (μ)", kind: "mean", group: "main" },
+            {
+              key: "gammaM",
+              label: "Wiggle added by measuring itself (γM: second factor + combination + repeats)",
+              kind: "variance",
+              group: "gauge"
+            },
+            {
+              key: "gammaR",
+              label: "Real differences ÷ measuring wiggle (γR = γP / γM)",
+              kind: "ratio",
+              group: "gauge"
+            },
+            {
+              key: "rhoP",
+              label: "Share due to the things measured (ρP)",
+              kind: "proportion",
+              group: "gauge"
+            },
+            {
+              key: "rhoM",
+              label: "Share due to measuring (ρM)",
+              kind: "proportion",
+              group: "gauge"
+            },
+            {
+              key: "ndc",
+              label: "How many distinct levels you can tell apart (√2·√γR)",
+              kind: "ratio",
+              group: "gauge"
+            },
+            {
+              key: "dr",
+              label: "Discrimination ratio (1 + 2γR)",
+              kind: "ratio",
+              group: "gauge"
+            },
+            {
+              key: "ptr",
+              label: "Measuring wiggle vs allowed tolerance (precision-to-tolerance)",
+              kind: "ratio",
+              group: "gauge",
+              needsTol: true
+            },
+            {
+              key: "cp",
+              label: "Capability vs tolerance (process capability)",
+              kind: "ratio",
+              group: "gauge",
+              needsTol: true
+            }
+          ];
+        }
+        function tick() {
+          return new Promise(function(r) {
+            setTimeout(r, 0);
+          });
+        }
+        async function simulateLoop(N, defs, drawOne) {
+          const chunk = 1000;
+          for (let start = 0; start < N; start += chunk) {
+            if (cancelled) return false;
+            const end = Math.min(N, start + chunk);
+            for (let i = start; i < end; i++) {
+              const vals = drawOne(i);
+              for (let j = 0; j < defs.length; j++) defs[j].store[i] = vals[j];
+            }
+            const pct = Math.round(end / N * 100);
+            els.progressFill.style.width = pct + "%";
+            els.progressText.textContent = "Re-imagining the wiggle… " + fmtInt(end) + " / " + fmtInt(N) + " tries";
+            await tick();
+          }
+          return true;
+        }
+
+        /* stats & rendering */
+        function quantileSorted(sorted, p) {
+          const n = sorted.length;
+          if (n === 0) return NaN;
+          const pos = p * (n - 1), lo = Math.floor(pos), hi = Math.ceil(pos);
+          if (lo === hi) return sorted[lo];
+          return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+        }
+        function computeStats(store, level) {
+          const N = store.length;
+          const sorted = Float64Array.from(store);
+          sorted.sort();
+          const a2 = (1 - level) / 2;
+          const loI = Math.ceil(level * N);
+          let bestI = 0, bestW = Infinity;
+          for (let i = 0; i + loI - 1 < N; i++) {
+            const w = sorted[i + loI - 1] - sorted[i];
+            if (w < bestW) {
+              bestW = w;
+              bestI = i;
+            }
+          }
+          let mean = 0;
+          for (let i = 0; i < N; i++) mean += store[i];
+          mean /= N;
+          let sd = 0;
+          for (let i = 0; i < N; i++) {
+            const d = store[i] - mean;
+            sd += d * d;
+          }
+          sd = N > 1 ? Math.sqrt(sd / (N - 1)) : 0;
+          return {
+            sorted: sorted,
+            median: quantileSorted(sorted, 0.5),
+            mean: mean,
+            sd: sd,
+            meLo: quantileSorted(sorted, a2),
+            meHi: quantileSorted(sorted, 1 - a2),
+            hpdLo: sorted[bestI],
+            hpdHi: sorted[bestI + loI - 1]
+          };
+        }
+        function histInfo(def, st, store) {
+          const sorted = st.sorted;
+          let lo = (def.kind === "mean") ? quantileSorted(sorted, 0.001) : 0;
+          let hi = quantileSorted(sorted, 0.999);
+          if (!(hi > lo)) {
+            hi = quantileSorted(sorted, 0.9995);
+          }
+          if (!(hi > lo)) {
+            hi = lo + Math.abs(lo) * 0.1 || 1;
+          }
+          const bins = 44, counts = new Float64Array(bins);
+          let below = 0, above = 0;
+          for (let i = 0; i < store.length; i++) {
+            const v = store[i];
+            if (v < lo) below++;
+            else if (v > hi) above++;
+            else {
+              let idx = Math.floor((v - lo) / (hi - lo) * bins);
+              if (idx >= bins) idx = bins - 1;
+              counts[idx]++;
+            }
+          }
+          let max = 0, modeI = 0;
+          for (let i = 0; i < bins; i++) if (counts[i] > max) {
+            max = counts[i];
+            modeI = i;
+          }
+          const bw = (hi - lo) / (hi - lo) * (hi - lo) / bins;
+          return {
+            lo: lo,
+            hi: hi,
+            counts: counts,
+            max: max,
+            modeCenter: lo + (modeI + 0.5) * ((hi - lo) / bins),
+            modeIsFirst: (modeI === 0),
+            below: below,
+            above: above
+          };
+        }
+        function histSVG(def, st, h) {
+          const W = 320, H = 152, x0 = 8, x1 = 312, yB = 104, yT = 14;
+          function X(v) {
+            return x0 + clamp((v - h.lo) / (h.hi - h.lo), 0, 1) * (x1 - x0);
+          }
+          let s = "";
+          s += '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Picture of all answers for ' + esc(def.label) + '">';
+          const bw = (x1 - x0) / h.counts.length;
+          for (let i = 0; i < h.counts.length; i++) {
+            const bh = h.max > 0 ? (h.counts[i] / h.max) * (yB - yT) : 0;
+            if (bh <= 0) continue;
+            s += '<rect x="' + (x0 + i * bw + 0.5).toFixed(1) + '" y="' + (yB - bh).toFixed(1) + '" width="' + Math.max(1, bw - 1).toFixed(1) + '" height="' + bh.toFixed(1) + '" fill="#0071e3" opacity="0.85"/>';
+          }
+          s += '<line x1="' + x0 + '" y1="' + yB + '" x2="' + x1 + '" y2="' + yB + '" stroke="#d2d2d7" stroke-width="1"/>';
+          const mx = X(st.median);
+          s += '<line x1="' + mx.toFixed(1) + '" y1="' + (yT - 4) + '" x2="' + mx.toFixed(1) + '" y2="' + yB + '" stroke="#1d1d1f" stroke-width="2"/>';
+          const lx = X(st.meLo), rx = X(st.meHi), by = 120;
+          s += '<line x1="' + lx.toFixed(1) + '" y1="' + by + '" x2="' + rx.toFixed(1) + '" y2="' + by + '" stroke="#1d1d1f" stroke-width="2"/>';
+          s += '<line x1="' + lx.toFixed(1) + '" y1="' + (by - 4) + '" x2="' + lx.toFixed(1) + '" y2="' + (by + 4) + '" stroke="#1d1d1f" stroke-width="2"/>';
+          s += '<line x1="' + rx.toFixed(1) + '" y1="' + (by - 4) + '" x2="' + rx.toFixed(1) + '" y2="' + (by + 4) + '" stroke="#1d1d1f" stroke-width="2"/>';
+          s += '<text x="' + Math.max(x0, lx - 2).toFixed(1) + '" y="140" font-size="10" fill="#6e6e73" text-anchor="start">' + esc(fmt(st.meLo)) + '</text>';
+          s += '<text x="' + Math.min(x1, rx + 2).toFixed(1) + '" y="140" font-size="10" fill="#6e6e73" text-anchor="end">' + esc(fmt(st.meHi)) + '</text>';
+          s += '<text x="' + mx.toFixed(1) + '" y="10" font-size="10" fill="#1d1d1f" text-anchor="middle" font-weight="600">' + esc(fmt(st.median)) + '</text>';
+          s += "</svg>";
+          return s;
+        }
+        function dpeTableHTML(defs, statsByKey, levelPct) {
+          let h = '<table class="dpe-table"><thead><tr><th>What</th><th class="num">Best answer<br>(middle / median)</th><th class="num">How unsure? Range (' + levelPct + '%)</th><th class="num">Shortest ' + levelPct + '% range</th><th class="num">Average*</th></tr></thead><tbody>';
+          defs.forEach(function(d) {
+            const st = statsByKey[d.key];
+            if (!st) return;
+            h += '<tr><td>' + esc(d.label) + '</td><td class="num" data-label="Best answer (median)">' + fmt(st.median) + '</td><td class="num" data-label="How unsure? Range (' + levelPct + '%)">[' + fmt(st.meLo) + ", " + fmt(st.meHi) + ']</td><td class="num" data-label="Shortest ' + levelPct + '%">[' + fmt(st.hpdLo) + ", " + fmt(st.hpdHi) + ']</td><td class="num" data-label="Average (mean)">' + fmt(st.mean) + '</td></tr>';
+          });
+          h += "</tbody></table>";
+          h += '<p class="hint">* Average can be thrown off by a few huge imagined answers; that’s why we lead with the middle answer.</p>';
+          return h;
+        }
+        function anovaOneHTML(p, ri, levelPct) {
+          const neg = function(v) {
+            return v < 0 ? ' class="num neg"' : ' class="num"';
+          };
+          let h = '<table><thead><tr><th>Source</th><th class="num">df</th><th class="num">Sum of squares</th><th class="num">Mean square</th><th>What’s mixed in</th><th class="num">Old-fashioned estimate</th></tr></thead><tbody>';
+          h += '<tr><td>Between groups (B) — groups differing</td><td class="num" data-label="df (extra info)">' + p.dfB + '</td><td class="num" data-label="Sum of squares">' + fmt(p.SB) + '</td><td class="num" data-label="Mean square">' + fmt(p.MB) + '</td><td data-label="What’s mixed in (expected MS)">inside wiggle + ' + fmt(p.n0) + ' × between wiggle</td><td' + neg(p.momentB) + ' data-label="Old-fashioned estimate">' + fmt(p.momentB) + '</td></tr>';
+          h += '<tr><td>Within groups (W(B)) — repeats differing</td><td class="num" data-label="df (extra info)">' + p.dfW + '</td><td class="num" data-label="Sum of squares">' + fmt(p.SW) + '</td><td class="num" data-label="Mean square">' + fmt(p.MW) + '</td><td data-label="What’s mixed in (expected MS)">inside wiggle only</td><td class="num" data-label="Old-fashioned estimate">' + fmt(p.MW) + '</td></tr>';
+          h += '<tr><td>Total</td><td class="num" data-label="df (extra info)">' + (p.dfB + p.dfW) + '</td><td class="num" data-label="Sum of squares">' + fmt(p.SB + p.SW) + '</td><td class="num" data-label="Mean square">—</td><td data-label="What’s mixed in (expected MS)">—</td><td class="num" data-label="Old-fashioned estimate">—</td></tr>';
+          h += "</tbody></table>";
+          let ciTxt;
+          if (ri.empty) ciTxt = '<span style="color:var(--ds-error);font-weight:600">empty (impossible)</span>';
+          else ciTxt = "[" + fmt(ri.classicalLo) + ", " + fmt(ri.classicalHi) + "]" + (ri.truncated ? " (chopped at 0)" : "");
+          h += '<p class="hint">Old-fashioned ' + levelPct + '% interval for λ² (between ÷ inside): ' + ciTxt + ". This app’s " + levelPct + "% range (analytic): [" + fmt(ri.meLo) + ", " + fmt(ri.meHi) + "].</p>";
+          return h;
+        }
+        function anovaTwoHTML(p) {
+          const mW = p.MSW, mAB = (p.MSAB - p.MSW) / p.Wrep, mA = (p.MSA - p.MSAB) / (p.B * p.Wrep), mB = (p.MSB - p.MSAB) / (p.A * p.Wrep);
+          const neg = function(v) {
+            return v < 0 ? ' class="num neg"' : ' class="num"';
+          };
+          let h = '<table><thead><tr><th>Source</th><th class="num">df</th><th class="num">Mean square</th><th>What’s mixed in</th><th class="num">Old-fashioned estimate</th></tr></thead><tbody>';
+          h += '<tr><td>' + esc(p.AName) + ' (A)</td><td class="num" data-label="df (extra info)">' + p.dfA + '</td><td class="num" data-label="Mean square">' + fmt(p.MSA) + '</td><td data-label="What’s mixed in (expected MS)">repeats + ' + p.Wrep + '×combination + ' + (p.B * p.Wrep) + '×' + esc(p.AName) + '</td><td' + neg(mA) + ' data-label="Old-fashioned estimate">' + fmt(mA) + '</td></tr>';
+          h += '<tr><td>' + esc(p.BName) + ' (B)</td><td class="num" data-label="df (extra info)">' + p.dfB + '</td><td class="num" data-label="Mean square">' + fmt(p.MSB) + '</td><td data-label="What’s mixed in (expected MS)">repeats + ' + p.Wrep + '×combination + ' + (p.A * p.Wrep) + '×' + esc(p.BName) + '</td><td' + neg(mB) + ' data-label="Old-fashioned estimate">' + fmt(mB) + '</td></tr>';
+          h += '<tr><td>' + esc(p.AName) + ' × ' + esc(p.BName) + ' together (AB)</td><td class="num" data-label="df (extra info)">' + p.dfAB + '</td><td class="num" data-label="Mean square">' + fmt(p.MSAB) + '</td><td data-label="What’s mixed in (expected MS)">repeats + ' + p.Wrep + '×combination</td><td' + neg(mAB) + ' data-label="Old-fashioned estimate">' + fmt(mAB) + '</td></tr>';
+          h += '<tr><td>Repeats (W) — same combination again</td><td class="num" data-label="df (extra info)">' + p.dfW + '</td><td class="num" data-label="Mean square">' + fmt(p.MSW) + '</td><td data-label="What’s mixed in (expected MS)">repeats only</td><td class="num" data-label="Old-fashioned estimate">' + fmt(mW) + '</td></tr>';
+          h += "</tbody></table>";
+          return h;
+        }
+        function plainInterpretation(p, statsByKey, ri, gauge) {
+          let bullets = [], sentence = "";
+          try {
+            if (mode === "oneway") {
+              const icc = statsByKey.icc.median, sB = statsByKey.sigmaB, sW = statsByKey.sigmaW;
+              if (icc > 0.6) {
+                sentence = "In one sentence: <b>groups really do differ</b> — most of the wiggle is between groups (" + fmtPct(icc) + "), not messy repeats.";
+                bullets.push("Knowing which group a measurement came from tells you a lot. Group averages are genuinely different here (within the limits of “how unsure” below).");
+                bullets.push("<b>Sensible next step:</b> focus on <i>why</i> groups differ, and keep measuring groups separately — don’t just pool everything together.");
+              } else if (icc < 0.2) {
+                sentence = "In one sentence: <b>groups look pretty similar</b> — most wiggle (" + fmtPct(1 - icc) + ") is just repeats of the same group disagreeing, so measuring itself is messy.";
+                bullets.push("Before hunting for group differences, check the measuring process: repeat the very same thing and see how much it moves.");
+                bullets.push("<b>Sensible next step:</b> improve / stabilise measuring first; tiny group differences will be hard to trust until repeats are tighter.");
+              } else {
+                sentence = "In one sentence: <b>both matter</b> — wiggle is split between groups (" + fmtPct(icc) + ") and repeats (" + fmtPct(1 - icc) + ").";
+                bullets.push("Neither story alone explains your numbers. Report both pieces; neither is negligible here.");
+                bullets.push("<b>Sensible next step:</b> you may need both — more groups <i>and</i> tighter repeats — depending which piece you want to pin down.");
+              }
+              if (sB && sB.meLo === 0) bullets.push("Note: the range for between-group wiggle touches zero, so “groups might actually be identical” is still plausible with this sample. More groups/repeats would sharpen that.");
+              if (p.momentB < 0) bullets.push("The old-fashioned calculation gave a negative (impossible) group wiggle. Ignore that number — use this app’s best answer above instead. That flaw is exactly what Plante &amp; Plante fix.");
+              if (ri && ri.empty) bullets.push("The old-fashioned interval came out <b>empty</b> — impossible. Again, use this app’s range instead; it is always sensible.");
+              bullets.push("Best single answers: between-group wiggle ≈ <b>" + fmt(sB.median) + "</b> (range " + fmt(sB.meLo) + " to " + fmt(sB.meHi) + "), inside-group (repeat) wiggle ≈ <b>" + fmt(sW.median) + "</b> (range " + fmt(sW.meLo) + " to " + fmt(sW.meHi) + ").");
+            } else {
+              const props = [
+                { label: p.AName, v: statsByKey.propA.median },
+                { label: p.BName, v: statsByKey.propB.median },
+                {
+                  label: "the combination (" + p.AName + " × " + p.BName + ")",
+                  v: statsByKey.propAB.median
+                },
+                {
+                  label: "repeats of the same combination",
+                  v: statsByKey.propW.median
+                }
+              ];
+              props.sort(function(a, b) {
+                return b.v - a.v;
+              });
+              const top = props[0], second = props[1];
+              sentence = "In one sentence: <b>most wiggle is linked to " + esc(top.label.toLowerCase()) + "</b> (" + fmtPct(top.v) + " of the total), next is " + esc(second.label.toLowerCase()) + " (" + fmtPct(second.v) + ").";
+              bullets.push("Start with the biggest piece — that’s where the action is. “Linked to” is the safe wording; this maths doesn’t prove cause.");
+              if (gauge) {
+                const meas = (statsByKey.propB.median + statsByKey.propAB.median + statsByKey.propW.median);
+                if (meas > 0.5) bullets.push("Measuring itself (second factor + combination + repeats) accounts for about " + fmtPct(meas) + " combined — worth checking the measuring process before blaming the things being measured.");
+                else bullets.push("Measuring itself accounts for about " + fmtPct(meas) + " combined — real differences between things measured look larger than measuring noise here.");
+              }
+              bullets.push("<b>Sensible next step:</b> tackle the biggest piece first, then re-measure. If repeats are biggest, tighten measuring; if a factor is biggest, investigate levels of that factor.");
+              bullets.push("Best answers are in the table below — read the range (“how unsure”) as well as the single number.");
+            }
+          } catch (e) {
+            reportError(e, "plain interpretation");
+            return "";
+          }
+          let h = '<div class="plain-box"><h3>What this means, in plain words</h3><p class="one-sentence">' + sentence + "</p><ul>";
+          bullets.forEach(function(b) {
+            h += "<li>" + b + "</li>";
+          });
+          h += "</ul><p><span class='eli5-only'>You don’t need anything below this box to understand the headline. Tables below are the receipts.</span></p></div>";
+          lastPlain = "WHAT THIS MEANS (plain words): " + sentence.replace(/<[^>]+>/g, "") + " " + bullets.map(function(b) {
+            return b.replace(/<[^>]+>/g, "");
+          }).join(" ");
+          return h;
+        }
+        function renderKeyAndShare(p, statsByKey) {
+          const colors = ["#0071e3", "#1d1d1f", "#8e8e93", "#c7c7cc", "#2997ff"];
+          let comps = [];
+          if (mode === "oneway") {
+            const icc = statsByKey.icc, sB = statsByKey.sigmaB, sW = statsByKey.sigmaW;
+            if (!icc || !sB || !sW) return;
+            comps = [
+              {
+                label: "Between groups (groups differing)",
+                share: icc.median,
+                value: sB.median
+              },
+              {
+                label: "Inside groups (repeats differing)",
+                share: 1 - icc.median,
+                value: sW.median
+              }
+            ];
+          } else {
+            const needed = ["propA", "propB", "propAB", "propW", "sigmaA", "sigmaB", "sigmaAB", "sigmaW"];
+            for (let i = 0; i < needed.length; i++) {
+              if (!statsByKey[needed[i]]) return;
+            }
+            comps = [
+              {
+                label: p.AName,
+                share: statsByKey.propA.median,
+                value: statsByKey.sigmaA.median
+              },
+              {
+                label: p.BName,
+                share: statsByKey.propB.median,
+                value: statsByKey.sigmaB.median
+              },
+              {
+                label: p.AName + " × " + p.BName + " together",
+                share: statsByKey.propAB.median,
+                value: statsByKey.sigmaAB.median
+              },
+              {
+                label: "Repeats",
+                share: statsByKey.propW.median,
+                value: statsByKey.sigmaW.median
+              }
+            ];
+          }
+          let sum = 0;
+          comps.forEach(function(c) {
+            c.share = isFinite(c.share) && c.share > 0 ? c.share : 0;
+            sum += c.share;
+          });
+          if (!(sum > 0)) {
+            els.keyFindings.innerHTML = "";
+            els.shareWrap.hidden = true;
+            return;
+          }
+          comps.forEach(function(c) {
+            c.shareNorm = c.share / sum;
+          });
+          let largest = comps[0], smallest = comps[0];
+          comps.forEach(function(c) {
+            if (c.shareNorm > largest.shareNorm) largest = c;
+            if (c.shareNorm < smallest.shareNorm) smallest = c;
+          });
+          const totalSt = statsByKey.total, withinSt = statsByKey.sigmaW;
+          const withinComp = mode === "oneway" ? comps[1] : comps[3];
+          let kh = '<div class="key-grid">';
+          kh += '<div class="key-tile"><span class="k-label">Total wiggle</span><span class="k-value">' + fmt(totalSt.median) + '</span><span class="k-sub">best answer (middle)</span></div>';
+          kh += '<div class="key-tile"><span class="k-label">Biggest piece</span><span class="k-value">' + esc(largest.label) + '</span><span class="k-sub">' + fmtPct(largest.shareNorm) + ' of the total</span></div>';
+          kh += '<div class="key-tile"><span class="k-label">Repeat wiggle</span><span class="k-value">' + fmt(withinSt.median) + '</span><span class="k-sub">' + fmtPct(withinComp.shareNorm) + ' of the total</span></div>';
+          kh += "</div>";
+          kh += '<p class="hint">In plain terms: most variation is associated with ' + esc(largest.label.toLowerCase()) + ' (' + fmtPct(largest.shareNorm) + '), and the smallest share is ' + esc(smallest.label.toLowerCase()) + ' (' + fmtPct(smallest.shareNorm) + ').</p>';
+          els.keyFindings.innerHTML = kh;
+          let bar = "", legend = "";
+          comps.forEach(function(c, i) {
+            const col = colors[i % colors.length];
+            bar += '<div class="share-seg" title="' + esc(c.label) + ": " + fmtPct(c.shareNorm) + '" style="width:' + (c.shareNorm * 100).toFixed(2) + '%;background:' + col + '"></div>';
+            legend += '<span><span class="dot" style="background:' + col + '"></span><b>' + esc(c.label) + "</b> " + fmtPct(c.shareNorm) + " · best answer " + fmt(c.value) + "</span>";
+          });
+          els.shareBar.innerHTML = bar;
+          els.shareLegend.innerHTML = legend;
+          els.shareWrap.hidden = false;
+        }
+        function renderResults(p, defs, level, N, seed, seconds, tol, gauge) {
+          const levelPct = Math.round(level * 100);
+          const statsByKey = {};
+          defs.forEach(function(d) {
+            if (d.needsTol && !tol) return;
+            statsByKey[d.key] = computeStats(d.store, level);
+          });
+          let ri = null;
+          if (mode === "oneway") {
+            ri = ratioInfo(p, 1 - level);
+            els.anovaWrap.innerHTML = anovaOneHTML(p, ri, levelPct);
+          } else {
+            els.anovaWrap.innerHTML = anovaTwoHTML(p);
+          }
+          try {
+            renderKeyAndShare(p, statsByKey);
+          } catch (e) {
+            reportError(e, "building the summary tiles");
+            els.keyFindings.innerHTML = "";
+            els.shareWrap.hidden = true;
+          }
+          els.plainInterp.innerHTML = plainInterpretation(p, statsByKey, ri, gauge);
+          const mainDefs = defs.filter(function(d) {
+            return d.group !== "gauge";
+          });
+          els.dpeWrap.innerHTML = dpeTableHTML(mainDefs, statsByKey, levelPct);
+          let histHTML = "", nearZeroLabels = [];
+          mainDefs.forEach(function(d) {
+            const st = statsByKey[d.key];
+            if (!st) return;
+            const h = histInfo(d, st, d.store);
+            if (d.kind === "variance" && h.modeIsFirst) nearZeroLabels.push(d.label);
+            const aboveTxt = h.above > 0 ? " · " + fmtInt(h.above) + " imagined answers beyond the picture aren’t shown" : "";
+            const pileTxt = (d.kind === "variance" && h.modeIsFirst) ? " · ⚠ piles at zero — might really be zero" : "";
+            histHTML += '<div class="card"><div class="card-title">' + esc(d.label) + '</div><div class="card-big">' + fmt(st.median) + '</div><div class="card-sub">Best answer · range ' + levelPct + '% [' + fmt(st.meLo) + ", " + fmt(st.meHi) + "]</div>" + histSVG(d, st, h) + '<div class="card-note">Highest bar ≈ ' + fmt(h.modeCenter) + aboveTxt + pileTxt + "</div></div>";
+          });
+          els.histGrid.innerHTML = histHTML;
+          if (nearZeroLabels.length) {
+            els.nearZero.innerHTML = '<div class="problem-box" style="margin-top:16px"><h3 style="color:var(--ds-text)">⚠ Piled up at zero — read those cautiously</h3><p style="margin:0">For ' + esc(nearZeroLabels.join("; ")) + ' the picture piles against zero. That hints the real wiggle there might be zero (no real effect). The best answer given is still sensible and never negative — just treat it as “could be nothing”.</p></div>';
+          } else {
+            els.nearZero.innerHTML = "";
+          }
+          const gaugeDefs = defs.filter(function(d) {
+            return d.group === "gauge" && (!d.needsTol || tol);
+          });
+          if (mode === "twoway" && gauge && gaugeDefs.length) {
+            els.gaugeResultsWrap.hidden = false;
+            els.gaugeDpeWrap.innerHTML = dpeTableHTML(gaugeDefs, statsByKey, levelPct);
+          } else {
+            els.gaugeResultsWrap.hidden = true;
+            els.gaugeDpeWrap.innerHTML = "";
+          }
+          const issues = [];
+          if (mode === "oneway") {
+            if (p.momentB < 0) issues.push("The old-fashioned estimate of between-group wiggle is negative (" + fmt(p.momentB) + ") — impossible. Ignore that one number; use the best answers above.");
+            if (ri.empty) issues.push("The old-fashioned " + levelPct + "% interval for the comparison (λ²) is <b>empty</b> — it excludes every possible value. Another old-method flaw; this app’s range is sensible.");
+            else {
+              if (ri.truncated) issues.push("The old-fashioned interval for λ² had to be chopped at zero (it wanted to go negative).");
+              if (ri.point < ri.classicalLo - 1e-12 || ri.point > ri.classicalHi + 1e-12) issues.push("The old-fashioned single answer for λ² (" + fmt(ri.point) + ") falls outside its own interval — a sign the old method is struggling here.");
+            }
+          } else {
+            const mAB = (p.MSAB - p.MSW) / p.Wrep, mA = (p.MSA - p.MSAB) / (p.B * p.Wrep), mB = (p.MSB - p.MSAB) / (p.A * p.Wrep);
+            if (mA < 0) issues.push("Old-fashioned estimate for " + p.AName + " is negative (" + fmt(mA) + ").");
+            if (mB < 0) issues.push("Old-fashioned estimate for " + p.BName + " is negative (" + fmt(mB) + ").");
+            if (mAB < 0) issues.push("Old-fashioned estimate for the combination is negative (" + fmt(mAB) + ").");
+          }
+          let pb = "";
+          if (issues.length) {
+            pb = '<div class="problem-box bad"><h3>Old-fashioned maths breaks here — this app’s answer doesn’t</h3><ul>';
+            issues.forEach(function(s) {
+              pb += "<li>" + s + "</li>";
+            });
+            pb += "</ul>";
+            if (mode === "oneway") {
+              pb += '<p>Why ours works: we only imagine answers that are allowed (wiggle can’t be negative), so every imagined answer is sensible.</p>';
+              const ciLine = ri.empty ? "∅  (empty)" : ("[" + fmt(ri.classicalLo) + ", " + fmt(ri.classicalHi) + "]");
+              pb += '<div class="compare">old-fashioned ' + levelPct + '% interval for λ²:  ' + ciLine + NL + 'this app ' + levelPct + '% range for λ²:  [' + fmt(ri.meLo) + ", " + fmt(ri.meHi) + "]</div>";
+            }
+            pb += "</div>";
+          } else {
+            pb = '<div class="problem-box good"><h3>No broken old-fashioned interval here — good</h3><p>All old-fashioned estimates are sensible' + (mode === "oneway" ? ' and the old interval isn’t chopped or empty' : '') + ". When pieces are clearly away from zero, old and new ranges usually agree closely — reassuring. Ours is still the one that stays sensible near zero.</p>";
+            if (mode === "oneway") {
+              pb += '<div class="compare">old-fashioned ' + levelPct + '% interval for λ²:  [' + fmt(ri.classicalLo) + ", " + fmt(ri.classicalHi) + "]" + NL + 'this app ' + levelPct + '% range for λ²:  [' + fmt(ri.meLo) + ", " + fmt(ri.meHi) + "]</div>";
+            }
+            pb += "</div>";
+          }
+          els.problemBox.innerHTML = pb;
+          const designLabel = mode === "oneway"
+          ? ("Groups only (" + (p.balanced ? "even group sizes" : "unequal group sizes") + ") — " + p.B + " groups, " + fmtInt(p.Wplus) + " measurements")
+          : (p.AName + " (" + p.A + ") × " + p.BName + " (" + p.B + "), " + p.Wrep + " repeats per combination — " + fmtInt(p.N) + " measurements");
+          els.resultSub.textContent = designLabel + " · " + fmtInt(N) + " imagined re-runs · " + levelPct + "% ranges (how unsure) · repeat key " + seed + " · " + seconds.toFixed(1) + " s";
+          els.resultsMeta.textContent = "Ranges show how unsure we are for this sample — they are not a guarantee of covering a secret true value. Same repeat key = exactly the same imagined answers on re-run.";
+          els.results.hidden = false;
+          lastDefs = defs;
+          lastMeta = {
+            parsed: p,
+            level: level,
+            N: N,
+            seed: seed,
+            tol: tol,
+            gauge: gauge,
+            ri: ri,
+            designLabel: designLabel,
+            statsByKey: statsByKey
+          };
+          lastReport = buildReport(p, defs, statsByKey, level, N, seed, ri, tol, gauge, designLabel);
+          els.results.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        function buildReport(p, defs, statsByKey, level, N, seed, ri, tol, gauge, designLabel) {
+          const levelPct = Math.round(level * 100);
+          const L = [];
+          L.push("Variance components — plain + technical report");
+          L.push("Method: Plante & Plante (2026), Canadian Journal of Statistics 54(2): e70051 (DOI 10.1002/cjs.70051)");
+          L.push("");
+          if (lastPlain) L.push(lastPlain);
+          L.push("");
+          L.push("Design: " + designLabel);
+          L.push("Imagined re-runs: " + fmtInt(N) + ", repeat key " + seed + ", " + levelPct + "% ranges");
+          L.push("");
+          if (mode === "oneway") {
+            L.push("Evidence: MS(B) = " + fmt(p.MB) + " (df " + p.dfB + "), MS(W(B)) = " + fmt(p.MW) + " (df " + p.dfW + "), overall average = " + fmt(p.grandMean));
+            L.push("Old-fashioned estimates: inside-group wiggle = " + fmt(p.MW) + ", between-group wiggle = " + fmt(p.momentB) + (p.momentB < 0 ? " (NEGATIVE - old method flaw, ignore)" : ""));
+            if (ri) {
+              let ciTxt;
+              if (ri.empty) ciTxt = "EMPTY (old method flaw)";
+              else ciTxt = "[" + fmt(ri.classicalLo) + ", " + fmt(ri.classicalHi) + "]" + (ri.truncated ? " (chopped at 0)" : "");
+              L.push("Old-fashioned " + levelPct + "% interval for lambda2: " + ciTxt);
+              L.push("This app " + levelPct + "% range for lambda2: [" + fmt(ri.meLo) + ", " + fmt(ri.meHi) + "]");
+            }
+          } else {
+            L.push("Evidence: MS(A) = " + fmt(p.MSA) + " (df " + p.dfA + "), MS(B) = " + fmt(p.MSB) + " (df " + p.dfB + "), MS(AB) = " + fmt(p.MSAB) + " (df " + p.dfAB + "), MS(W(AB)) = " + fmt(p.MSW) + " (df " + p.dfW + "), overall average = " + fmt(p.grandMean));
+            L.push("Old-fashioned estimates: A = " + fmt((p.MSA - p.MSAB) / (p.B * p.Wrep)) + ", B = " + fmt((p.MSB - p.MSAB) / (p.A * p.Wrep)) + ", combination = " + fmt((p.MSAB - p.MSW) / p.Wrep) + ", repeats = " + fmt(p.MSW));
+          }
+          L.push("");
+          L.push("Best answers (middle/median) and " + levelPct + "% ranges (how unsure):");
+          defs.forEach(function(d) {
+            if (d.needsTol && !tol) return;
+            if (d.group === "gauge" && !(mode === "twoway" && gauge)) return;
+            const st = statsByKey[d.key];
+            if (!st) return;
+            L.push("  " + d.label + ": best " + fmt(st.median) + ", range [" + fmt(st.meLo) + ", " + fmt(st.meHi) + "], shortest [" + fmt(st.hpdLo) + ", " + fmt(st.hpdHi) + "]");
+          });
+          L.push("");
+          L.push("Ranges describe precision for this sample; they are not confidence-interval guarantees.");
+          L.push("Note: splitting wiggle does not by itself prove cause.");
+          return L.join(NL);
+        }
+
+        /* run */
+        function parseTol() {
+          if (mode !== "twoway" || !els.gaugeOn.checked) return null;
+          const lslS = $("tolLSL").value.trim(), uslS = $("tolUSL").value.trim();
+          if (lslS === "" && uslS === "") return null;
+          const lsl = parseNumStr(lslS), usl = parseNumStr(uslS);
+          if (!isFinite(lsl) || !isFinite(usl)) throw new Error("For tolerance checks, fill in BOTH lowest and highest acceptable values — or leave both blank.");
+          if (!(usl > lsl)) throw new Error("Highest acceptable (USL) must be bigger than lowest acceptable (LSL).");
+          const k = parseNumStr($("tolK").value);
+          if (!isFinite(k) || !(k > 0)) throw new Error("Spread multiplier (k) must be a positive number — usually 6.");
+          return { lsl: lsl, usl: usl, k: k, width: usl - lsl };
+        }
+        async function runSimulation() {
+          if (running) return;
+          els.error.textContent = "";
+          els.status.textContent = "";
+          let p, tol = null;
+          try {
+            p = (mode === "oneway") ? parseOne() : parseTwo();
+            tol = parseTol();
+          } catch (e) {
+            els.error.textContent = e.message;
+            $("tool").scrollIntoView({ behavior: "smooth", block: "start" });
+            return;
+          }
+          const level = appLevel / 100;
+          const N = appDraws;
+          let seed = parseInt($("seedInput").value, 10);
+          if (!isFinite(seed)) seed = 20261221;
+          setSeed(seed);
+          let defs, drawOne;
+          const gauge = (mode === "twoway" && els.gaugeOn.checked);
+          if (mode === "oneway") {
+            defs = makeOneDefs(p);
+            if (p.balanced) {
+              const SB = p.SB, SW = p.SW, B = p.B, W = p.Wc, dfW = p.dfW, dfB = p.dfB, gm = p.grandMean;
+              drawOne = function() {
+                const sW = SW / randChi2(dfW);
+                const sB = conditionalVC(SB, dfB, sW, W);
+                const lam = sW > 0 ? sB / sW : 0;
+                const tot = sB + sW;
+                const mu = gm - Math.sqrt(sB / B + sW / (B * W)) * randn();
+                return [sW, sB, lam, tot, tot > 0 ? sB / tot : 0, mu];
+              };
+            } else {
+              const sizes = p.groups.map(function(g) {
+                return g.n;
+              });
+              const means = p.groups.map(function(g) {
+                return g.mean;
+              });
+              const SW = p.SW, MW = p.MW, MB = p.MB, dfW = p.dfW, dfB = p.dfB, Wplus = p.Wplus;
+              const V = MB / MW, Fmax = fCDF(V, dfB, dfW);
+              let wVarCoef = 0;
+              sizes.forEach(function(n) {
+                const w = n / Wplus;
+                wVarCoef += w * w;
+              });
+              drawOne = function() {
+                const sW = SW / randChi2(dfW);
+                let pt = randU() * Fmax;
+                pt = clamp(pt, 1e-12, 1 - 1e-12);
+                const fq = fQuantile(pt, dfB, dfW, 42);
+                const target = MW * fq;
+                const lam = solveLambdaForTarget(target, sizes, means, MB);
+                const sB = lam * sW;
+                const tot = sB + sW;
+                const mu = p.grandMean - Math.sqrt(sB * wVarCoef + sW / Wplus) * randn();
+                return [sW, sB, lam, tot, tot > 0 ? sB / tot : 0, mu];
+              };
+            }
+          } else {
+            defs = makeTwoDefs(p, tol);
+            const SA = p.SSA, SBb = p.SSB, SAB = p.SSAB, SW = p.SSW;
+            const A = p.A, B = p.B, W = p.Wrep, gm = p.grandMean;
+            const dfA = p.dfA, dfB = p.dfB, dfAB = p.dfAB, dfW = p.dfW;
+            drawOne = function() {
+              const sW = SW / randChi2(dfW);
+              const sAB = conditionalVC(SAB, dfAB, sW, W);
+              const Eab = sW + W * sAB;
+              const sA = conditionalVC(SA, dfA, Eab, B * W);
+              const sB = conditionalVC(SBb, dfB, Eab, A * W);
+              const tot = sA + sB + sAB + sW;
+              const mu = gm - Math.sqrt(sA / A + sB / B + sAB / (A * B) + sW / (A * B * W)) * randn();
+              const gM = sB + sAB + sW;
+              const gR = gM > 0 ? sA / gM : 0;
+              const sqrtTol = tol ? Math.sqrt(gM) : NaN;
+              const ptr = tol ? (tol.k * sqrtTol / tol.width) : NaN;
+              const cp = tol ? (tol.width / (tol.k * sqrtTol)) : NaN;
+              return [sA, sB, sAB, sW, tot, tot > 0 ? sA / tot : 0, tot > 0 ? sB / tot : 0, tot > 0 ? sAB / tot : 0, tot > 0 ? sW / tot : 0, mu,
+                gM, gR, tot > 0 ? sA / tot : 0, tot > 0 ? gM / tot : 0, Math.sqrt(2 * gR), 1 + 2 * gR, ptr, cp];
+            };
+          }
+          defs.forEach(function(d) {
+            d.store = new Float64Array(N);
+          });
+          running = true;
+          cancelled = false;
+          els.runBtn.disabled = true;
+          els.runBtn.textContent = "Working… splitting the wiggle";
+          els.cancelBtn.hidden = false;
+          els.progressWrap.hidden = false;
+          els.progressFill.style.width = "0%";
+          els.progressText.textContent = "Re-imagining the wiggle… 0 / " + fmtInt(N) + " tries";
+          const t0 = Date.now();
+          let ok = false;
+          try {
+            ok = await simulateLoop(N, defs, drawOne);
+          } catch (e) {
+            reportError(e, "running the variance-component simulation");
+            els.error.textContent = "Something went wrong while working. Try fewer tries (10,000 quick), or check the preview table above — all MS numbers must be bigger than zero.";
+          }
+          running = false;
+          els.runBtn.disabled = false;
+          els.runBtn.textContent = "Run again — split the wiggle";
+          els.cancelBtn.hidden = true;
+          const seconds = (Date.now() - t0) / 1000;
+          if (ok) {
+            els.progressWrap.hidden = true;
+            try {
+              renderResults(p, defs, level, N, seed, seconds, tol, gauge);
+            }
+            catch (e) {
+              reportError(e, "rendering results");
+              els.error.textContent = "We worked it out but couldn’t show it. Please tap Run again.";
+            }
+            saveState();
+          } else {
+            els.progressText.textContent = "Stopped — no result yet. Tap Run when ready.";
+            setTimeout(function() {
+              if (!running) els.progressWrap.hidden = true;
+            }, 1600);
+          }
+        }
+
+        /* presets & demo data */
+        const DEMO_ONE_BAL = ["BatchA  12.1 11.8 12.4 11.9 12.2", "BatchB  15.2 14.8 15.5 15.1 14.9", "BatchC  13.0 12.7 13.3 12.9 13.1", "BatchD  12.0 12.3 11.7 12.1 11.9"].join(NL);
+        const DEMO_ONE_UNBAL = ["BatchA  12.1 11.8 12.4 11.9 12.2", "BatchB  15.2 14.8 15.5", "BatchC  13.0 12.7 13.3 12.9", "BatchD  12.0 12.3 11.7 12.1 11.9"].join(NL);
+        const DEMO_TWO = ["Part1  Alice  10.2", "Part1  Alice  10.6", "Part1  Bob    12.1", "Part1  Bob    11.8", "Part2  Alice  13.2", "Part2  Alice  13.6", "Part2  Bob    15.0", "Part2  Bob    15.4", "Part3  Alice  11.0", "Part3  Alice  11.3", "Part3  Bob    12.4", "Part3  Bob    12.1"].join(NL);
+        function setOneSummary(B, W, MB, MW, mean) {
+          $("osB").value = B;
+          $("osW").value = W;
+          $("osMB").value = MB;
+          $("osMW").value = MW;
+          $("osMean").value = mean;
+        }
+        function setTwoSummary(o) {
+          $("tsAName").value = o.aName;
+          $("tsBName").value = o.bName;
+          $("tsA").value = o.A;
+          $("tsB").value = o.B;
+          $("tsW").value = o.W;
+          $("tsMA").value = o.MSA;
+          $("tsMB").value = o.MSB;
+          $("tsMAB").value = o.MSAB;
+          $("tsMW").value = o.MSW;
+          $("tsMean").value = o.mean;
+        }
+        function loadDyestuff() {
+          setOneSummary(6, 5, 11271.5, 2451.25, 1527.5);
+          setKind("summary");
+          setMode("oneway");
+          flashStatus("Example loaded: 6 groups, 5 measurements each (the paper’s dyestuff example). Now tap “Run — split the wiggle”. We’ll explain the result in plain words underneath.");
+        }
+        function renderPresets() {
+          els.presetRow.innerHTML = "";
+          const list = (mode === "oneway") ? [
+            { label: "Example: dyestuff batches (paper §4.3)", fn: loadDyestuff },
+            {
+              label: "Example: old maths goes negative",
+              fn: function() {
+                setOneSummary(6, 5, 8.3363, 14.9459, 5.6656);
+                setKind("summary");
+                setMode("oneway");
+                flashStatus("Loaded an example where the old-fashioned answer is negative (−1.322) — impossible. Tap Run and see how this app still gives a sensible answer. Paper Table 2.");
+              }
+            },
+            {
+              label: "Example: groups look almost identical",
+              fn: function() {
+                setOneSummary(6, 4, 1.055, 1, 0);
+                setKind("summary");
+                setMode("oneway");
+                flashStatus("Loaded an example where groups barely differ. Tap Run — expect most wiggle to be repeats, not groups.");
+              }
+            },
+            {
+              label: "Example raw data — even groups",
+              fn: function() {
+                $("oneRaw").value = DEMO_ONE_BAL;
+                setKind("raw");
+                setMode("oneway");
+                flashStatus("Loaded simple raw example: 4 batches, 5 measurements each. Check the preview table, then tap Run.");
+              }
+            },
+            {
+              label: "Example raw data — uneven groups",
+              fn: function() {
+                $("oneRaw").value = DEMO_ONE_UNBAL;
+                setKind("raw");
+                setMode("oneway");
+                flashStatus("Loaded raw example where BatchB has fewer measurements. That’s allowed — app switches to unequal-size method. Tap Run.");
+              }
+            }
+          ] : [
+            {
+              label: "Example: muzzle velocity (Table 3)",
+              fn: function() {
+                setTwoSummary({
+                  aName: "Charge (first factor)",
+                  bName: "Projectile (second factor)",
+                  A: 4,
+                  B: 4,
+                  W: 2,
+                  MSA: 223.0,
+                  MSB: 30.71,
+                  MSAB: 28.63,
+                  MSW: 32.25,
+                  mean: 0
+                });
+                els.gaugeOn.checked = false;
+                setKind("summary");
+                setMode("twoway");
+                updateTolVisibility();
+                flashStatus("Loaded the military example (paper Table 3). Overall average wasn’t reported, so we centred it at 0 — wiggle pieces are unaffected. Tap Run.");
+              }
+            },
+            {
+              label: "Example: starter motors — measuring check",
+              fn: function() {
+                setTwoSummary({
+                  aName: "Part (thing measured)",
+                  bName: "Operator (measurer)",
+                  A: 10,
+                  B: 3,
+                  W: 3,
+                  MSA: 437.328,
+                  MSB: 19.633,
+                  MSAB: 2.695,
+                  MSW: 0.51111,
+                  mean: 35.8
+                });
+                els.gaugeOn.checked = true;
+                setKind("summary");
+                setMode("twoway");
+                updateTolVisibility();
+                flashStatus("Loaded the starter-motor measuring check (paper §4.5): 10 parts × 3 operators × 3 repeats. Tap Run — plain-words box will say if measuring itself is the problem.");
+              }
+            },
+            {
+              label: "Example raw crossed data",
+              fn: function() {
+                $("twoRaw").value = DEMO_TWO;
+                els.gaugeOn.checked = false;
+                setKind("raw");
+                setMode("twoway");
+                updateTolVisibility();
+                flashStatus("Loaded simple raw example: 3 parts × 2 people × 2 repeats. Check preview, then tap Run.");
+              }
+            }
+          ];
+          list.forEach(function(item) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "chip";
+            b.textContent = item.label;
+            b.addEventListener("click", function() {
+              try {
+                item.fn();
+              } catch (e) {
+                reportError(e, "loading example");
+              }
+              saveState();
+            });
+            els.presetRow.appendChild(b);
+          });
+        }
+        let statusTimer = null;
+        function flashStatus(msg) {
+          els.status.textContent = msg;
+          if (statusTimer) clearTimeout(statusTimer);
+          statusTimer = setTimeout(function() {
+            els.status.textContent = "";
+          }, 12000);
+        }
+
+        function applyVisibility() {
+          const isOne = (mode === "oneway");
+          els.modeOne.classList.toggle("on", isOne);
+          els.modeTwo.classList.toggle("on", !isOne);
+          els.modeOne.setAttribute("aria-pressed", isOne ? "true" : "false");
+          els.modeTwo.setAttribute("aria-pressed", isOne ? "false" : "true");
+          els.kindRaw.classList.toggle("on", kind === "raw");
+          els.kindSum.classList.toggle("on", kind === "summary");
+          els.kindRaw.setAttribute("aria-pressed", kind === "raw" ? "true" : "false");
+          els.kindSum.setAttribute("aria-pressed", kind === "summary" ? "true" : "false");
+          els.oneRawPanel.hidden = !(isOne && kind === "raw");
+          els.oneSumPanel.hidden = !(isOne && kind === "summary");
+          els.twoRawPanel.hidden = !(!isOne && kind === "raw");
+          els.twoSumPanel.hidden = !(!isOne && kind === "summary");
+          els.gaugeWrap.hidden = isOne;
+          els.presetLabel.textContent = isOne ? "Examples — tap one, then press Run" : "Examples — tap one, then press Run";
+          els.modeDesc.textContent = isOne ? "Repeated measurements within groups. Unequal group sizes are welcome." : "Two crossed factors, every combination measured. Balanced layout only.";
+          if (els.modeDescSimple) els.modeDescSimple.textContent = isOne ? "One-way: you have groups, with repeats inside each group. Example: batches, days, clinics." : "Two-way: every thing is measured in two ways. Example: same parts, different people/machines. Every combination must be present equally often.";
+          if (els.scenarioOne) els.scenarioOne.classList.toggle("on", isOne);
+          if (els.scenarioTwo) els.scenarioTwo.classList.toggle("on", !isOne);
+          updateTolVisibility();
+        }
+        function updateTolVisibility() {
+          els.tolFields.hidden = !els.gaugeOn.checked;
+        }
+        function setMode(m) {
+          mode = m;
+          renderPresets();
+          applyVisibility();
+          updatePreview();
+        }
+        function setKind(k) {
+          kind = k;
+          applyVisibility();
+          updatePreview();
+        }
+
+        /* persistence */
+        let storeRef = null, saveTimer = null;
+        function collectState() {
+          const st = { mode: mode, kind: kind };
+          document.querySelectorAll("[data-save]").forEach(function(el) {
+            st[el.id] = (el.type === "checkbox") ? el.checked : el.value;
+          });
+          /* seed sync: simple box wins if present */
+          const sb = $("seedInputSimple");
+          if (sb && $("seedInput")) st.seedInput = sb.value;
+          st.appLevel = appLevel;
+          st.appDraws = appDraws;
+          return st;
+        }
+        async function saveState() {
+          try {
+            const st = collectState();
+            if (storeRef) {
+              Object.assign(storeRef.data, st);
+              await storeRef.save();
+            }
+            else if (window.tinker && tinker.storage) await tinker.storage.set("vcg-state-v1", st);
+          } catch (e) {
+            reportError(e, "saving app state");
+          }
+        }
+        function saveSoon() {
+          if (saveTimer) clearTimeout(saveTimer);
+          saveTimer = setTimeout(function() {
+            saveState();
+          }, 600);
+        }
+        async function loadState() {
+          let st = null;
+          try {
+            if (window.tk && tk.store) {
+              storeRef = await tk.store("vcg-state-v1", {});
+              st = storeRef.data;
+            }
+            else if (window.tinker && tinker.storage) {
+              const r = await tinker.storage.get("vcg-state-v1");
+              st = (r && (r.value !== undefined ? r.value : r)) || null;
+            }
+          } catch (e) {
+            reportError(e, "loading saved app state");
+          }
+          if (!st || typeof st !== "object") return;
+          if (st.mode === "oneway" || st.mode === "twoway") mode = st.mode;
+          if (st.kind === "raw" || st.kind === "summary") kind = st.kind;
+          if (st.appLevel === 90 || st.appLevel === 95 || st.appLevel === 99) appLevel = st.appLevel;
+          if (st.appDraws === 10000 || st.appDraws === 30000 || st.appDraws === 100000) appDraws = st.appDraws;
+          document.querySelectorAll("[data-save]").forEach(function(el) {
+            if (st[el.id] !== undefined) {
+              if (el.type === "checkbox") el.checked = !!st[el.id];
+              else el.value = st[el.id];
+            }
+          });
+          const sb = $("seedInputSimple");
+          if (sb && st.seedInput !== undefined) sb.value = st.seedInput;
+          /* beginners default to simple words unless they previously turned it off */
+          if (st.simpleMode === undefined && els.simpleMode) els.simpleMode.checked = true;
+        }
+
+        /* events */
+        els.modeOne.addEventListener("click", function() {
+          setMode("oneway");
+          saveState();
+        });
+        els.modeTwo.addEventListener("click", function() {
+          setMode("twoway");
+          saveState();
+        });
+        els.kindRaw.addEventListener("click", function() {
+          setKind("raw");
+          saveState();
+        });
+        els.kindSum.addEventListener("click", function() {
+          setKind("summary");
+          saveState();
+        });
+        if (els.scenarioOne) els.scenarioOne.addEventListener("click", function() {
+          setMode("oneway");
+          flashStatus("Good choice — “groups only”. Next: tap Raw measurements if you have rows of numbers, or tap an example chip if you’re not sure. Then check the preview box.");
+          saveState();
+          setTimeout(function() {
+            try {
+              $("tool").scrollIntoView({ behavior: "smooth", block: "start" });
+            } catch (e) {}
+          }, 50);
+        });
+        if (els.scenarioTwo) els.scenarioTwo.addEventListener("click", function() {
+          setMode("twoway");
+          flashStatus("Good choice — “same things, two ways”. Next: tap Raw measurements for rows like “Part1 Alice 10.2”, or tap an example. Every combination needs equal repeats.");
+          saveState();
+          setTimeout(function() {
+            try {
+              $("tool").scrollIntoView({ behavior: "smooth", block: "start" });
+            } catch (e) {}
+          }, 50);
+        });
+        if (els.simpleMode) els.simpleMode.addEventListener("change", function() {
+          applySimpleMode();
+          updatePreview();
+          saveSoon();
+          flashStatus(els.simpleMode.checked ? "Simple words ON — we’ll explain everything as we go. Technical details are tucked away below." : "Simple words OFF — technical labels shown. You can turn this back on at the top any time.");
+        });
+        document.querySelectorAll(".level-btn").forEach(function(b) {
+          b.addEventListener("click", function() {
+            appLevel = Number(b.getAttribute("data-level"));
+            applySettingsUI();
+            saveState();
+          });
+        });
+        document.querySelectorAll(".draws-btn").forEach(function(b) {
+          b.addEventListener("click", function() {
+            appDraws = Number(b.getAttribute("data-draws"));
+            applySettingsUI();
+            saveState();
+          });
+        });
+        $("heroRunBtn").addEventListener("click", function() {
+          loadDyestuff();
+          $("tool").scrollIntoView({ behavior: "smooth", block: "start" });
+          runSimulation();
+        });
+        $("dataLinkBtn").addEventListener("click", function() {
+          $("tool").scrollIntoView({ behavior: "smooth", block: "start" });
+          setTimeout(function() {
+            try {
+              if (mode === "oneway" && kind === "raw") $("oneRaw").focus();
+              else if (mode === "twoway" && kind === "raw") $("twoRaw").focus();
+              else if (mode === "oneway") $("osMB").focus();
+              else $("tsMA").focus();
+            } catch (e) {}
+          }, 450);
+        });
+        $("demoOneBalBtn").addEventListener("click", function() {
+          $("oneRaw").value = DEMO_ONE_BAL;
+          updatePreview();
+          saveSoon();
+          flashStatus("Example loaded — check the preview table matches these batches, then tap Run.");
+        });
+        $("demoOneUnbalBtn").addEventListener("click", function() {
+          $("oneRaw").value = DEMO_ONE_UNBAL;
+          updatePreview();
+          saveSoon();
+          flashStatus("Uneven example loaded (BatchB has 3, others more). That’s allowed. Check preview, then tap Run.");
+        });
+        $("demoTwoBtn").addEventListener("click", function() {
+          $("twoRaw").value = DEMO_TWO;
+          updatePreview();
+          saveSoon();
+          flashStatus("Example loaded: 3 parts × 2 people × 2 repeats. Check preview, then tap Run.");
+        });
+        $("clearBtnOne").addEventListener("click", function() {
+          $("oneRaw").value = "";
+          updatePreview();
+          saveSoon();
+          $("oneRaw").focus();
+        });
+        $("clearBtnTwo").addEventListener("click", function() {
+          $("twoRaw").value = "";
+          updatePreview();
+          saveSoon();
+          $("twoRaw").focus();
+        });
+        function triggerFilePick() {
+          if (els.fileInput) els.fileInput.click();
+        }
+        $("fileBtnOne").addEventListener("click", triggerFilePick);
+        $("fileBtnTwo").addEventListener("click", triggerFilePick);
+        els.fileInput.addEventListener("change", function() {
+          const f = els.fileInput.files && els.fileInput.files[0];
+          els.fileInput.value = "";
+          if (!f) return;
+          f.text().then(function(text) {
+            if (mode === "oneway") {
+              setKind("raw");
+              $("oneRaw").value = text;
+            }
+            else {
+              setKind("raw");
+              $("twoRaw").value = text;
+            }
+            updatePreview();
+            saveSoon();
+            flashStatus("Loaded " + f.name + " — please check the preview box carefully before tapping Run. If it looks wrong, the checklist tells you what to fix.");
+          }).catch (function(e) {
+            reportError(e, "reading the chosen file");
+            flashStatus("That file couldn’t be read as text. Try a CSV or TXT file, or paste the numbers directly.");
+          });
+        });
+        els.gaugeOn.addEventListener("change", function() {
+          updateTolVisibility();
+          saveSoon();
+        });
+        els.runBtn.addEventListener("click", function() {
+          runSimulation();
+        });
+        els.cancelBtn.addEventListener("click", function() {
+          cancelled = true;
+        });
+        $("paperBtn").addEventListener("click", async function() {
+          try {
+            await tinker.browse("https://doi.org/10.1002/cjs.70051");
+          }
+          catch (e) {
+            flashStatus("Couldn’t open the paper here — its code is 10.1002/cjs.70051. You don’t need it to use this app.");
+          }
+        });
+        els.copyBtn.addEventListener("click", async function() {
+          if (!lastReport) return;
+          const old = els.copyBtn.textContent;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(lastReport);
+            else {
+              const ta = document.createElement("textarea");
+              ta.value = lastReport;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand("copy");
+              ta.remove();
+            }
+            els.copyBtn.textContent = "Copied ✓ — paste it anywhere";
+          } catch (e) {
+            reportError(e, "copying the report");
+            els.copyBtn.textContent = "Copy didn’t work — try again";
+          }
+          setTimeout(function() {
+            els.copyBtn.textContent = old;
+          }, 2200);
+        });
+        els.csvBtn.addEventListener("click", function() {
+          if (!lastDefs || !lastMeta) return;
+          const cols = lastDefs.filter(function(d) {
+            return !d.needsTol || lastMeta.tol;
+          });
+          let csv = cols.map(function(d) {
+            return '"' + d.label.replace(/"/g, '""') + '"';
+          }).join(",") + NL;
+          const N = lastMeta.N;
+          const lines = [];
+          for (let i = 0; i < N; i++) {
+            lines.push(cols.map(function(d) {
+              return d.store[i];
+            }).join(","));
+          }
+          csv += lines.join(NL);
+          const blob = new Blob([csv], { type: "text/csv" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "variance-component-draws.csv";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function() {
+            URL.revokeObjectURL(url);
+          }, 2000);
+          flashStatus("Downloaded " + fmtInt(N) + " imagined answers as a spreadsheet (CSV). Each row is one re-run.");
+        });
+        document.querySelectorAll("[data-save]").forEach(function(el) {
+          el.addEventListener("input", function() {
+            if (el.id === "seedInput") {
+              const b = $("seedInputSimple");
+              if (b) b.value = el.value;
+            }
+            updatePreview();
+            saveSoon();
+          });
+          el.addEventListener("change", function() {
+            updatePreview();
+            saveSoon();
+          });
+        });
+        (function() {
+          const sb = $("seedInputSimple");
+          if (sb) sb.addEventListener("input", function() {
+            const a = $("seedInput");
+            if (a) a.value = sb.value;
+            saveSoon();
+          });
+        })();
+
+        (async function init() {
+          try {
+            setSeed(20261221);
+            await loadState();
+            applySettingsUI();
+            applySimpleMode();
+            setMode(mode);
+          } catch (e) {
+            reportError(e, "starting the app");
+            try {
+              applySettingsUI();
+              applySimpleMode();
+              setMode("oneway");
+            } catch (e2) {
+              reportError(e2, "starting the app (fallback)");
+            }
+          }
+        })();
+      })();
+    </script>
+  </body>
+</html>

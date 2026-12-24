@@ -1,0 +1,41 @@
+# Tests the Python package on every push. Uploads to PyPI only when run by hand
+# with "publish" ticked, through PyPI trusted publishing, so no key is stored.
+name: Python package
+on:
+  push:
+    branches: [master, develop]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Upload this version to PyPI
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+      - run: make test_python
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    needs: test
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: cd python && uv build
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: python/dist
