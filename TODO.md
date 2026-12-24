@@ -21,7 +21,7 @@
   - [x] Create `PlanteSomma/plante-variance` and push
   - [ ] Announce the page: remove its `noindex` line in `Startr/WEB-Sage.Education`
   - [x] Register trusted publishing on PyPI
-  - [ ] Publish the trial version 0.1.0rc1, which claims the name
+  - [x] Publish the trial version 0.1.0rc1, which claims the name
   - [ ] Publish 0.1.0 after the outside review
 - [ ] **Outside review**: Dr. Yogendra Chaubey
   - [x] Send the questions and a link to the review copy
