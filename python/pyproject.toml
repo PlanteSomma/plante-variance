@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "plante-variance"
-version = "0.1.0rc1"
+dynamic = ["version"]
 description = "Non-negative Gaussian estimation of variance components, after Plante and Plante (2026)"
 readme = "README.md"
 license = "AGPL-3.0-or-later"
@@ -25,6 +25,9 @@ Source = "https://github.com/PlanteSomma/plante-variance"
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.4.0"]
+
+[tool.setuptools.dynamic]
+version = { attr = "plante_variance.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
