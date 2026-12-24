@@ -1,0 +1,18 @@
+# Tests the page. It publishes nothing: the live copy is
+# https://sage.education/variance/, served from Startr/WEB-Sage.Education.
+name: Page
+on:
+  push:
+    branches: [master, develop]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: make test

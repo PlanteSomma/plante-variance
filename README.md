@@ -12,7 +12,8 @@ implementation and does not use the authors' own programs.
 
 ## Use it
 
-Open `index.html` in a browser, or run `make run`. There is no build step.
+Use it at [sage.education/variance](https://sage.education/variance/).
+Or open `index.html` in a browser, or run `make run`. There is no build step.
 Data stays on the device.
 
 ## Files

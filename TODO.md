@@ -15,11 +15,11 @@
 ## TODO
 
 - [ ] **Publish**: the page first, then the package
-  - [x] GitHub Pages workflow, which serves only `index.html`
+  - [x] Review copy live at sage.education/variance, hidden from search engines
   - [x] Python package builds and passes the paper's tables
   - [x] Choose the repository, the licence and the package name
-  - [ ] Create `PlanteSomma/plante-variance` and push
-  - [ ] Turn on GitHub Pages, set to GitHub Actions
+  - [x] Create `PlanteSomma/plante-variance` and push
+  - [ ] Announce the page: remove its `noindex` line in `Startr/WEB-Sage.Education`
   - [ ] Register trusted publishing on PyPI, then publish 0.1.0
 - [ ] **Outside review**: Dr. Yogendra Chaubey
   - [x] Send the questions and a link to the review copy
