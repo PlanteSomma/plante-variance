@@ -40,7 +40,7 @@ CONTAINER := $(PROJECT)-$(BRANCH)
 
 # Project targets
 test:
-	node --test tests/
+	node --test tests/*.test.mjs
 
 test_python:
 	cd python && uv run --extra dev pytest -q
