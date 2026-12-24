@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "plante-variance"
-version = "0.1.0"
+version = "0.1.0rc1"
 description = "Non-negative Gaussian estimation of variance components, after Plante and Plante (2026)"
 readme = "README.md"
 license = "AGPL-3.0-or-later"
