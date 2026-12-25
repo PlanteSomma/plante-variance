@@ -122,7 +122,7 @@ Do not use these shapes as decoration.
 
 ## Components
 
-- **Mark:** a 12 by 12 square, split into 8 units of ink, 1 of space and 3 of red. Keep 3 units clear around it. Never use it below 16px. In one ink, print both parts in that ink. File: `@design/mark.svg`.
+- **Mark:** one total over its two parts, built from Fibonacci numbers. On a 16 by 16 grid with a margin of 1: the total is ink, 14 by 5. Below a gap of 1, the main source is red, 8 by 8. After another gap of 1, the rest is ink, 5 by 8. Red takes 8 of the 13 units, close to the golden split, so it is always the larger part. Keep 3 units clear around it. Use it at 16px, 32px or any other multiple of 16 where edges must be crisp. In one ink, print every part in that ink. The file follows light and dark: `@design/mark.svg`.
 - **Button:** ink block, bold label set left, at least 48px high. One per step. Second actions are bold underlined text.
 - **Field:** 1px ink outline, with its label above.
 - **Choice:** a 1px top rule, which becomes 8px when chosen.
