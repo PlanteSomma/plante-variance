@@ -39,6 +39,10 @@ CONTAINER := $(PROJECT)-$(BRANCH)
 -include .env
 
 # Project targets
+# Copy design/*.css into index.html
+theme:
+	python3 tools/inline_theme.py
+
 test:
 	node --test tests/*.test.mjs
 
@@ -111,4 +115,4 @@ things_clean:
 .PHONY: help show_vars verify require_gitflow_next \
 	minor_release patch_release major_release hotfix \
 	release_finish hotfix_finish things_clean \
-	test test_python build_python run
+	theme test test_python build_python run

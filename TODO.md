@@ -34,8 +34,8 @@
   - [x] Mark: one total over its two parts, on Fibonacci numbers
   - [x] Name: the theme is called André Plante
   - [x] Graphics standards manual: `design/standards-manual.html`
-  - [ ] Izzy approves the style, the mark and the name
-  - [ ] Restyle `index.html`, with both stylesheets inside the file
+  - [x] Izzy approves the style, the mark and the name
+  - [x] Restyle `index.html`, with both stylesheets inside the file
 
 ## Backlog
 

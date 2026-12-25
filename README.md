@@ -13,7 +13,8 @@ implementation and does not use the authors' own programs.
 ## Use it
 
 Use it at [sage.education/variance](https://sage.education/variance/).
-Or open `index.html` in a browser, or run `make run`. There is no build step.
+Or open `index.html` in a browser, or run `make run`. After changing
+`design/*.css`, run `make theme` to copy it into `index.html`.
 Data stays on the device.
 
 ## Files

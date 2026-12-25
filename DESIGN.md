@@ -66,6 +66,8 @@ The style is named for Dr. André Plante, whose method the app shares. It draws 
 
 **The central rule: red is earned.** In a result, red marks only the source the page names as the main one, and that source is always more than half. When the answer is "Too early to tell", the result has no red. The mark is the one place red always appears.
 
+Red was André's favourite colour. He always wore it when he taught at UQAM.
+
 ## Colors
 
 Two inks on paper. Use the startr.style names in code, never the hex values.
@@ -101,6 +103,7 @@ Helvetica, then Helvetica Neue, then Arial. Android and Linux use their own clos
 - Use tabular figures. Align number columns right.
 - Use italics only for titles of works and mathematical variables.
 - The title size is 32px on a phone and 40px from 768px.
+- The headline of an answer uses the poster size, but stops at 72px.
 - The poster size is 44px on a phone, 72px from 768px and 104px from 1280px.
 
 ## Layout

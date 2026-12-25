@@ -51,9 +51,12 @@ code { background: none; color: inherit; padding: 0; font-family: ui-monospace, 
 .t-lead { font-size: 20px; line-height: 28px; }
 .t-head { font-size: 28px; line-height: 32px; letter-spacing: -.01em; }
 .t-title { font-size: 32px; line-height: 36px; letter-spacing: -.02em; }
+.t-answer { font-size: 44px; line-height: 44px; letter-spacing: -.03em; }
 .t-poster { font-size: 44px; line-height: 44px; letter-spacing: -.03em; }
-@media (min-width: 768px) { .t-title { font-size: 40px; line-height: 40px; } .t-poster { font-size: 72px; line-height: 68px; } }
+@media (min-width: 768px) { .t-title { font-size: 40px; line-height: 40px; } .t-answer, .t-poster { font-size: 72px; line-height: 68px; } }
 @media (min-width: 1280px) { .t-poster { font-size: 104px; line-height: 96px; } }
+
+.soft { color: var(--text-bright); }
 
 /* Controls */
 input[type="checkbox"] { width: 24px; height: 24px; }
@@ -69,6 +72,16 @@ input[type="checkbox"] { width: 24px; height: 24px; }
 .error { border: 2px solid var(--text-main); padding: 12px 16px; font-weight: 700; }
 .error:empty { display: none; }
 .note { border-top: var(--hair); border-bottom: var(--hair); padding: 12px 0; }
+
+/* A term explained on the spot, inside a sentence */
+.term { display: inline; width: auto; margin: 0; padding: 0; border: 0; box-shadow: none; background: none; color: inherit; font-size: inherit; line-height: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
+.term:hover { box-shadow: none; text-decoration-style: solid; }
+details { margin: 0; padding: 0; border: 0; border-top: var(--hair); background: none; }
+details > summary { display: flex; align-items: center; min-height: 48px; margin: 0; padding: 0; background: none; color: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+details > summary::after { content: "+"; margin-left: auto; font-size: 28px; line-height: 32px; }
+details[open] > summary::after { content: "\2212"; }
+details > *:last-child { padding-bottom: 16px; } details > summary:last-child { padding-bottom: 0; }
 
 /* The bar and dot chart. Colour is set inline, with --bgc and --tone. See SKILL.md. */
 .bar { display: flex; gap: 2px; height: 72px; }

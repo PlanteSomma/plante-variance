@@ -17,29 +17,15 @@ Red is earned. In a result, use `--red` only for the source the page names as th
 - `design/plante.css`: the three base colours, type classes and controls. Load it second.
 - `design/mark.svg`: the mark.
 
-## Restyle index.html
+## Change index.html
 
 It is one file that works offline. Never add a link to another site.
 
-1. Remove the old rules from its `<style>` block. Then add the framework and `plante.css`, in that order. Mixing the old rules with the new ones breaks both.
-2. Keep these app rules: `body.technical .simple-only, body:not(.technical) .tech-only { display: none !important; }`, the table rules that stack rows on a phone, and the popover size.
-3. Map the classes:
-
-| Old | New |
-|---|---|
-| `.primary` | `.btn` |
-| `.plain`, `.term` | `.btn-plain` |
-| `.input` | `.field` |
-| `.chip` | `.choice` |
-| `.panel` | a section with `--bt:var(--heavy)` |
-| `.soft` | `--c:var(--text-bright)` |
-| `.small` | `.t-note` |
-| `.headline` | `.t-title` |
-| `.seg`, `.s0` to `.s3` | parts of `.bar`, coloured inline |
-| `.dots circle` | `.dot` |
-| `.note` | `.note` (a ruled notice, not `.t-note`, which is small text) |
-
-4. In `dotSVG` and `histSVG`, replace the old class colours with the rules in DESIGN.md, under "Components".
+- It carries a copy of both stylesheets between `/* theme:start */` and `/* theme:end */`. Never edit that copy. Change `design/plante.css`, then run `make theme`. `make test` fails if the copy is out of date.
+- Rules that only the app needs come after `theme:end`: the simple and technical views, the stacked tables on a phone, and the popovers.
+- `focusOf`, `fillOf` and `rangeHTML` decide which source is red, which grey each part takes and which range is drawn. Change the rule there, not in the markup.
+- The main source reads `--main`, which loses its red when the answer is out of date.
+- `.soft` is soft ink. `.term` is a word explained on the spot. `.note` is a ruled notice, not `.t-note`, which is small text.
 
 ## Build with startr.style
 
@@ -54,7 +40,7 @@ Put layout in inline props. Write the phone values first and add `-md` and `-lg`
 </section>
 ```
 
-Use a type class, not `--size` alone, because size and line height travel together: `t-note`, `t-lead`, `t-head`, `t-title`, `t-poster`. A plain `h3` is 20px bold.
+Use a type class, not `--size` alone, because size and line height travel together: `t-note`, `t-lead`, `t-head`, `t-title`, `t-answer`, `t-poster`. A plain `h3` is 20px bold.
 
 ## Colour, light and dark
 
