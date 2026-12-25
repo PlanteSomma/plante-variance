@@ -51,15 +51,18 @@ code { background: none; color: inherit; padding: 0; font-family: ui-monospace, 
 .t-lead { font-size: 20px; line-height: 28px; }
 .t-head { font-size: 28px; line-height: 32px; letter-spacing: -.01em; }
 .t-title { font-size: 32px; line-height: 36px; letter-spacing: -.02em; }
-.t-answer { font-size: 44px; line-height: 44px; letter-spacing: -.03em; }
-.t-poster { font-size: 44px; line-height: 44px; letter-spacing: -.03em; }
+.t-answer { font-size: min(44px, 12vw); line-height: 44px; letter-spacing: -.03em; }
+.t-poster { font-size: min(44px, 12vw); line-height: 44px; letter-spacing: -.03em; }
 @media (min-width: 768px) { .t-title { font-size: 40px; line-height: 40px; } .t-answer, .t-poster { font-size: 72px; line-height: 68px; } }
 @media (min-width: 1280px) { .t-poster { font-size: 104px; line-height: 96px; } }
 
 .soft { color: var(--text-bright); }
+/* The one red word in a heading */
+.pop { color: var(--red); }
 
 /* Controls */
 input[type="checkbox"] { width: 24px; height: 24px; }
+input[type="checkbox"]:checked::before { color: var(--background); }
 .btn, .btn-plain { margin: 0; min-height: 48px; padding: 12px 16px; font-size: 16px; line-height: 24px; font-weight: 700; text-align: left; white-space: normal; border: 0; border-radius: 0; box-shadow: none; }
 .btn { background: var(--text-main); color: var(--background); }
 .btn:hover { background: var(--text-bright); box-shadow: none; }

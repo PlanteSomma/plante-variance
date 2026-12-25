@@ -64,7 +64,9 @@ The app takes measurements and says where their differences come from. It serves
 
 The style is named for Dr. André Plante, whose method the app shares. It draws on the Swiss typography of the 1950s and 60s, as public agencies adapted it for their standards manuals in the 1970s: clear sans-serif type, an underlying grid, and diagrams that carry facts. It is a present-day system for a small web app, not a reproduction. Dark mode, large buttons and the 8px unit are ours.
 
-**The central rule: red is earned.** In a result, red marks only the source the page names as the main one, and that source is always more than half. When the answer is "Too early to tell", the result has no red. The mark is the one place red always appears.
+**The central rule: red is earned.** In a result, red marks only the source the page names as the main one, and that source is always more than half. When the answer is "Too early to tell", the result has no red. The mark always has red.
+
+**One red word in a heading.** Each heading on the page may have one word or short phrase in red, for rhythm and emphasis. In the headline of an answer, that word must be the named source. "Too early to tell" stays ink.
 
 Red was André's favourite colour. He always wore it when he taught at UQAM.
 
@@ -82,14 +84,14 @@ Two inks on paper. Use the startr.style names in code, never the hex values.
 | `--tone:16` | #D4D4D4 | #303030 | Second source in a bar |
 | `--tone:30` | #AEAEAE | #4E4E4E | Fourth source in a bar |
 
-Only `--black`, `--white` and `--red` are set by hand, once per theme, in `design/plante.css`. startr.style derives the rest. To switch, set `data-theme` to `light` or `dark` on `<html>`, or on any one part of a page. Components need no dark rules of their own.
+Only `--black`, `--white` and `--red` are set by hand, once per theme, in `design/plante.css`. startr.style derives the rest. The page follows the reader's device until they use the "Dark mode" or "Light mode" button, which names what it will do. To switch, set `data-theme` to `light` or `dark` on `<html>`, or on any one part of a page. Components need no dark rules of their own.
 
 **Bar colours go by position,** in the order the app lists its sources: tone 45, tone 16, paper, tone 30. If the page names a main source, that part turns red and the others keep their greys. No part is ever solid ink. Every part has a 1px ink outline, a written name and a percentage, so colour is never the only clue.
 
 **Red also has limits:**
 
-- It is never a button, link, heading, error or background.
-- Beside a red result, print "Red marks the main source, not a problem."
+- It is never a button, link, error, background or whole heading, and never more than one phrase in a heading. Body text has none.
+- Beside a red result, print "In the bar, red marks the main source, not a problem."
 - The picture of the data before a run has no red.
 - If the reader changes the numbers after a run, the old result loses its red.
 

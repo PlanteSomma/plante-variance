@@ -9,7 +9,7 @@ Read `DESIGN.md` at the repo root first. Its tokens are the exact values. `desig
 
 ## The rule that matters most
 
-Red is earned. In a result, use `--red` only for the source the page names as the main one. If the answer is "Too early to tell", the result has no red. The mark always keeps its red. Buttons, links, errors and headings are ink.
+Red is earned. In a result, use `--red` only for the source the page names as the main one. If the answer is "Too early to tell", the result has no red. The mark always keeps its red. A heading may have one red word, with `<span class="pop">`. In an answer, that word is the named source, and `named()` adds it. Buttons, links, errors and body text are ink.
 
 ## Files
 
@@ -51,15 +51,7 @@ Use startr.style's own names. They flip with `data-theme="light"` or `data-theme
 - Greys: put `--tone:45`, `--tone:16` or `--tone:30` on the element and read `var(--toned, #8a8a8a)` on that same element. It is not inherited.
 - Text on ink or red is `var(--background)`. Text on a grey is `var(--text-main)`.
 
-To follow the reader's system, put this in the `<head>`:
-
-```html
-<script>
-  const dark = matchMedia("(prefers-color-scheme: dark)");
-  const setTheme = () => document.documentElement.dataset.theme = dark.matches ? "dark" : "light";
-  setTheme(); dark.addEventListener("change", setTheme);
-</script>
-```
+The `theme` script in the `<head>` of `index.html` follows the reader's device until they press the theme button, then remembers the choice. Reuse it on other pages.
 
 ## The bar and its range
 
