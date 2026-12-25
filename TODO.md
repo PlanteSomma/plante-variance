@@ -28,6 +28,12 @@
   - [x] Send the questions and a link to the review copy
   - [ ] Act on the reply
 
+- [ ] **House style**: 1970s International Typographic Style on startr.style
+  - [x] `DESIGN.md`, the `plante-design` skill, the theme and the mark
+  - [x] Graphics standards manual: `design/standards-manual.html`
+  - [ ] Alexander and Izzy approve the style, the mark and the name "Plante Variance"
+  - [ ] Restyle `index.html`, with both stylesheets inside the file
+
 ## Backlog
 
 - [ ] **Supplementary Material**: check against the authors' programs

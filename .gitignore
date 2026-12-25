@@ -6,6 +6,11 @@
 !/.editorconfig
 !/.github/
 !/.github/**
+# Shared skills only. Local agent settings stay out.
+!/.claude/
+/.claude/*
+!/.claude/skills/
+!/.claude/skills/**
 # .env.example at any depth (no leading slash). Keep this note on its OWN line —
 # gitignore has no inline comments; a trailing comment becomes part of the pattern.
 !.*.example

@@ -20,6 +20,7 @@ Data stays on the device.
 
 - `index.html`: the app.
 - `python/`: the same method as a Python package, `plante-variance`.
+- `DESIGN.md`: the house style. `design/standards-manual.html` shows it in use.
 - `Gaussian variance components.html`: Izzy's original, kept unchanged for the
   record. **Do not use it for results:** its F distribution has an error that
   `index.html` corrects.

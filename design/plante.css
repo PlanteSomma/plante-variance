@@ -1,0 +1,63 @@
+/* Plante Variance theme for startr.style. Load after startr-style-1.5.0.min.css.
+   Layout lives in inline props. This file holds tokens, resets and states only.
+   The rules behind it are in DESIGN.md. */
+/* Three named colours carry the whole palette. Everything else derives from them, as startr.style intends:
+   --text-main, --background and --text-bright flip by themselves, and --tone:N makes the greys. */
+:root, [data-theme="light"] { --black: #111111; --white: #ffffff; --red: #d52b1e; color-scheme: light; }
+[data-theme="dark"] { --black: #ffffff; --white: #111111; --red: #ff5a47; color-scheme: dark; }
+
+/* startr.style's own tokens, pointed at those three. [data-theme] lets one part of a page use the other theme. */
+:root, [data-theme] {
+  --background: var(--white); --text-main: var(--black);
+  --primary: var(--text-main); --links: var(--text-main); --border: var(--text-main);
+  --button-text: var(--background); --form-text: var(--text-main);
+  --border-radius: 0; --button-shadow: none; --accent-shadow: none; --animation-duration: 0s; --heading-margin: 0;
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --hair: 1px solid var(--text-main); --heavy: 4px solid var(--text-main);
+}
+[data-theme="light"] { --text-bright: color-mix(in srgb, var(--black) 64%, var(--white) 36%); }
+[data-theme] { color: var(--text-main); background-color: var(--background); }
+html { font-size: 16px; line-height: 24px; font-variant-numeric: tabular-nums; }
+h1, h2, h3 { font-weight: 700; line-height: inherit; text-wrap: balance; }
+p { margin: 0 0 16px; max-width: 62ch; }
+a { text-decoration: underline; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+table { margin: 0; border-top: var(--heavy); }
+thead, tr + tr, tfoot { border-color: var(--text-main); border-width: 1px; }
+th, td { padding: 8px 16px 8px 0; vertical-align: top; }
+th { background: none; }
+th.num, td.num { text-align: right; padding-right: 0; padding-left: 16px; }
+code { background: none; color: inherit; padding: 0; font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
+:is(a, button, input, textarea, summary, [tabindex]):focus-visible { outline: 3px solid var(--text-main); outline-offset: 3px; box-shadow: none; }
+
+/* Type: size and line height travel together, so they are classes */
+.t-note { font-size: 13px; line-height: 20px; }
+.t-lead { font-size: 20px; line-height: 28px; }
+.t-head { font-size: 28px; line-height: 32px; letter-spacing: -.01em; }
+.t-title { font-size: 40px; line-height: 40px; letter-spacing: -.02em; }
+.t-poster { font-size: 44px; line-height: 44px; letter-spacing: -.03em; }
+@media (min-width: 768px) { .t-poster { font-size: 72px; line-height: 68px; } }
+@media (min-width: 1280px) { .t-poster { font-size: 104px; line-height: 96px; } }
+
+/* Controls */
+.btn, .btn-plain { margin: 0; min-height: 48px; padding: 12px 16px; font-size: 16px; line-height: 24px; font-weight: 700; text-align: left; white-space: normal; border: 0; border-radius: 0; box-shadow: none; }
+.btn { background: var(--text-main); color: var(--background); }
+.btn:hover { background: var(--text-bright); box-shadow: none; }
+.btn-plain { background: none; color: var(--text-main); padding-inline: 0; text-decoration: underline; text-underline-offset: 4px; }
+.btn-plain:hover { box-shadow: none; text-decoration-thickness: 3px; }
+.field { width: 100%; min-height: 48px; margin: 0; padding: 11px 12px; border: 1px solid var(--text-main); border-radius: 0; background: var(--background); color: var(--text-main); font-size: 16px; line-height: 24px; box-shadow: none; }
+.choice { width: 100%; margin: 0; padding: 12px 0 16px; border: 0; border-top: 1px solid var(--text-main); background: none; color: var(--text-main); text-align: left; white-space: normal; box-shadow: none; border-radius: 0; font-size: 16px; line-height: 24px; }
+.choice:hover { box-shadow: none; text-decoration: underline; }
+.choice[aria-pressed="true"] { border-top-width: 8px; padding-top: 5px; }
+.error { background: var(--text-main); color: var(--background); padding: 12px 16px; font-weight: 700; }
+.note { border-top: var(--hair); border-bottom: var(--hair); padding: 12px 0; }
+
+/* The bar and dot chart. Colour is set inline, with --bgc and --tone. See SKILL.md. */
+.bar { display: flex; gap: 2px; height: 72px; }
+.bar > * { overflow: hidden; padding: 8px; font-weight: 700; white-space: nowrap; min-width: 4px; }
+.key { display: inline-block; width: 12px; height: 12px; }
+.dot { fill: var(--text-main); stroke: var(--background); }
+.axis { stroke: var(--text-main); stroke-width: 1; }
+.label { fill: var(--text-main); font-size: 12px; }
+pre { margin: 0; overflow-x: auto; background: none; color: inherit; border-radius: 0; } pre > code { background: none; padding: 16px 0; line-height: 20px; }
