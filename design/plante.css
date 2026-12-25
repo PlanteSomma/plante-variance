@@ -1,4 +1,4 @@
-/* Plante Variance theme for startr.style. Load after startr-style-1.5.0.min.css.
+/* The André Plante theme for startr.style. Load after startr-style-1.5.0.min.css.
    Layout lives in inline props. This file holds tokens, resets and states only.
    The rules behind it are in DESIGN.md. */
 /* Three named colours carry the whole palette. Everything else derives from them, as startr.style intends:
@@ -10,16 +10,31 @@
 :root, [data-theme] {
   --background: var(--white); --text-main: var(--black);
   --primary: var(--text-main); --links: var(--text-main); --border: var(--text-main);
-  --button-text: var(--background); --form-text: var(--text-main);
+  --button-text: var(--background); --form-text: var(--text-main); --form-placeholder: var(--text-bright);
   --border-radius: 0; --button-shadow: none; --accent-shadow: none; --animation-duration: 0s; --heading-margin: 0;
-  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: Helvetica, "Helvetica Neue", Arial, sans-serif;
   --hair: 1px solid var(--text-main); --heavy: 4px solid var(--text-main);
 }
 [data-theme="light"] { --text-bright: color-mix(in srgb, var(--black) 64%, var(--white) 36%); }
 [data-theme] { color: var(--text-main); background-color: var(--background); }
+/* Browsers without color-mix(): the same greys as fixed values */
+@supports not (color: color-mix(in oklch, red, blue)) {
+  :root, [data-theme="light"] { --text-bright: #676767; }
+  [data-theme="dark"] { --text-bright: #dbdbdb; }
+  [style*="--tone:45"] { --toned: #898989; } [style*="--tone:30"] { --toned: #aeaeae; } [style*="--tone:16"] { --toned: #d4d4d4; }
+  [data-theme="dark"] [style*="--tone:45"] { --toned: #717171; } [data-theme="dark"] [style*="--tone:30"] { --toned: #4e4e4e; } [data-theme="dark"] [style*="--tone:16"] { --toned: #303030; }
+}
+/* High-contrast mode: use the reader's own two colours, and keep the chart fills */
+@media (forced-colors: active) {
+  :root, [data-theme] { --black: CanvasText; --white: Canvas; }
+  .bar, .key, .scale, .btn { forced-color-adjust: none; }
+}
+@media (forced-colors: active) and (prefers-color-scheme: dark) { :root, [data-theme] { --red: #ff5a47; } }
+[hidden] { display: none !important; }
 html { font-size: 16px; line-height: 24px; font-variant-numeric: tabular-nums; }
-h1, h2, h3 { font-weight: 700; line-height: inherit; text-wrap: balance; }
-p { margin: 0 0 16px; max-width: 62ch; }
+h1, h2, h3 { font-weight: 700; line-height: inherit; text-wrap: balance; overflow-wrap: anywhere; }
+h3 { font-size: 20px; line-height: 28px; }
+p { margin: 0 0 16px; max-width: 52ch; overflow-wrap: anywhere; }
 a { text-decoration: underline; text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
 svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -35,12 +50,13 @@ code { background: none; color: inherit; padding: 0; font-family: ui-monospace, 
 .t-note { font-size: 13px; line-height: 20px; }
 .t-lead { font-size: 20px; line-height: 28px; }
 .t-head { font-size: 28px; line-height: 32px; letter-spacing: -.01em; }
-.t-title { font-size: 40px; line-height: 40px; letter-spacing: -.02em; }
+.t-title { font-size: 32px; line-height: 36px; letter-spacing: -.02em; }
 .t-poster { font-size: 44px; line-height: 44px; letter-spacing: -.03em; }
-@media (min-width: 768px) { .t-poster { font-size: 72px; line-height: 68px; } }
+@media (min-width: 768px) { .t-title { font-size: 40px; line-height: 40px; } .t-poster { font-size: 72px; line-height: 68px; } }
 @media (min-width: 1280px) { .t-poster { font-size: 104px; line-height: 96px; } }
 
 /* Controls */
+input[type="checkbox"] { width: 24px; height: 24px; }
 .btn, .btn-plain { margin: 0; min-height: 48px; padding: 12px 16px; font-size: 16px; line-height: 24px; font-weight: 700; text-align: left; white-space: normal; border: 0; border-radius: 0; box-shadow: none; }
 .btn { background: var(--text-main); color: var(--background); }
 .btn:hover { background: var(--text-bright); box-shadow: none; }
@@ -50,14 +66,25 @@ code { background: none; color: inherit; padding: 0; font-family: ui-monospace, 
 .choice { width: 100%; margin: 0; padding: 12px 0 16px; border: 0; border-top: 1px solid var(--text-main); background: none; color: var(--text-main); text-align: left; white-space: normal; box-shadow: none; border-radius: 0; font-size: 16px; line-height: 24px; }
 .choice:hover { box-shadow: none; text-decoration: underline; }
 .choice[aria-pressed="true"] { border-top-width: 8px; padding-top: 5px; }
-.error { background: var(--text-main); color: var(--background); padding: 12px 16px; font-weight: 700; }
+.error { border: 2px solid var(--text-main); padding: 12px 16px; font-weight: 700; }
+.error:empty { display: none; }
 .note { border-top: var(--hair); border-bottom: var(--hair); padding: 12px 0; }
 
 /* The bar and dot chart. Colour is set inline, with --bgc and --tone. See SKILL.md. */
 .bar { display: flex; gap: 2px; height: 72px; }
-.bar > * { overflow: hidden; padding: 8px; font-weight: 700; white-space: nowrap; min-width: 4px; }
+.bar > * { min-width: 0; overflow: hidden; padding: 8px 0; text-indent: 8px; font-weight: 700; white-space: nowrap; }
+.bar > *, .key { box-shadow: inset 0 0 0 1px var(--text-main); }
 .key { display: inline-block; width: 12px; height: 12px; }
+/* The range, on a scale from 0 to 100% */
+.scale { position: relative; height: 32px; margin-top: 8px; border-bottom: 1px solid var(--text-main); }
+.scale > * { position: absolute; background: var(--text-main); }
+.scale > .half { left: 50%; bottom: 0; width: 1px; height: 32px; }
+.scale > .range { top: 10px; height: 4px; }
+.scale > .best { top: 0; width: 4px; height: 24px; margin-left: -2px; }
+.ends { display: grid; grid-template-columns: 1fr 1fr 1fr; font-size: 13px; line-height: 20px; }
+.ends > :nth-child(2) { text-align: center; } .ends > :nth-child(3) { text-align: right; }
 .dot { fill: var(--text-main); stroke: var(--background); }
 .axis { stroke: var(--text-main); stroke-width: 1; }
-.label { fill: var(--text-main); font-size: 12px; }
+.label { fill: var(--text-main); font-size: 14px; }
 pre { margin: 0; overflow-x: auto; background: none; color: inherit; border-radius: 0; } pre > code { background: none; padding: 16px 0; line-height: 20px; }
+@media print { .t-poster { font-size: 72px; line-height: 68px; } }

@@ -28,10 +28,13 @@
   - [x] Send the questions and a link to the review copy
   - [ ] Act on the reply
 
-- [ ] **House style**: 1970s International Typographic Style on startr.style
+- [ ] **House style**: the André Plante theme, on startr.style
   - [x] `DESIGN.md`, the `plante-design` skill, the theme and the mark
+  - [x] Three adversarial reviews, and the fixes they asked for
+  - [x] Mark: one total over its two parts, on Fibonacci numbers
+  - [x] Name: the theme is called André Plante
   - [x] Graphics standards manual: `design/standards-manual.html`
-  - [ ] Alexander and Izzy approve the style, the mark and the name "Plante Variance"
+  - [ ] Izzy approves the style, the mark and the name
   - [ ] Restyle `index.html`, with both stylesheets inside the file
 
 ## Backlog

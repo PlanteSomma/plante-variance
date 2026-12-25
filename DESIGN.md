@@ -1,7 +1,7 @@
 ---
 version: alpha
-name: Plante Variance
-description: A 1970s International Typographic Style system for an app that shows where differences come from.
+name: André Plante
+description: A house style that draws on Swiss typography, for an app that shows where differences come from.
 colors:
   primary: "#111111"
   secondary: "#676767"
@@ -10,6 +10,7 @@ colors:
   on-primary: "#FFFFFF"
   on-tertiary: "#FFFFFF"
   tone-45: "#898989"
+  tone-30: "#AEAEAE"
   tone-16: "#D4D4D4"
   dark:
     primary: "#FFFFFF"
@@ -19,15 +20,17 @@ colors:
     on-primary: "#111111"
     on-tertiary: "#111111"
     tone-45: "#717171"
+    tone-30: "#4E4E4E"
     tone-16: "#303030"
 typography:
-  poster: { fontFamily: Helvetica Neue, fontSize: 104px, fontWeight: 700, lineHeight: 96px, letterSpacing: -0.03em }
-  title: { fontFamily: Helvetica Neue, fontSize: 40px, fontWeight: 700, lineHeight: 40px, letterSpacing: -0.02em }
-  head: { fontFamily: Helvetica Neue, fontSize: 28px, fontWeight: 700, lineHeight: 32px, letterSpacing: -0.01em }
-  lead: { fontFamily: Helvetica Neue, fontSize: 20px, fontWeight: 400, lineHeight: 28px }
-  body: { fontFamily: Helvetica Neue, fontSize: 16px, fontWeight: 400, lineHeight: 24px }
-  body-bold: { fontFamily: Helvetica Neue, fontSize: 16px, fontWeight: 700, lineHeight: 24px }
-  note: { fontFamily: Helvetica Neue, fontSize: 13px, fontWeight: 400, lineHeight: 20px }
+  poster: { fontFamily: Helvetica, fontSize: 104px, fontWeight: 700, lineHeight: 96px, letterSpacing: -0.03em }
+  title: { fontFamily: Helvetica, fontSize: 40px, fontWeight: 700, lineHeight: 40px, letterSpacing: -0.02em }
+  head: { fontFamily: Helvetica, fontSize: 28px, fontWeight: 700, lineHeight: 32px, letterSpacing: -0.01em }
+  subhead: { fontFamily: Helvetica, fontSize: 20px, fontWeight: 700, lineHeight: 28px }
+  lead: { fontFamily: Helvetica, fontSize: 20px, fontWeight: 400, lineHeight: 28px }
+  body: { fontFamily: Helvetica, fontSize: 16px, fontWeight: 400, lineHeight: 24px }
+  body-bold: { fontFamily: Helvetica, fontSize: 16px, fontWeight: 700, lineHeight: 24px }
+  note: { fontFamily: Helvetica, fontSize: 13px, fontWeight: 400, lineHeight: 20px }
 rounded:
   none: 0px
 spacing:
@@ -41,16 +44,17 @@ components:
   button: { backgroundColor: "{colors.primary}", textColor: "{colors.on-primary}", typography: "{typography.body-bold}", rounded: "{rounded.none}", padding: 12px, height: 48px }
   button-hover: { backgroundColor: "{colors.secondary}", textColor: "{colors.on-primary}" }
   field: { backgroundColor: "{colors.neutral}", textColor: "{colors.primary}", typography: "{typography.body}", rounded: "{rounded.none}", padding: 12px, height: 48px }
-  error: { backgroundColor: "{colors.primary}", textColor: "{colors.on-primary}", typography: "{typography.body-bold}", padding: 12px }
-  bar-lead: { backgroundColor: "{colors.tertiary}", textColor: "{colors.on-tertiary}" }
-  bar-second: { backgroundColor: "{colors.tone-45}", textColor: "{colors.primary}" }
-  bar-third: { backgroundColor: "{colors.tone-16}", textColor: "{colors.primary}" }
+  error: { backgroundColor: "{colors.neutral}", textColor: "{colors.primary}", typography: "{typography.body-bold}", padding: 12px }
+  bar-main: { backgroundColor: "{colors.tertiary}", textColor: "{colors.on-tertiary}" }
+  bar-first: { backgroundColor: "{colors.tone-45}", textColor: "{colors.primary}" }
+  bar-second: { backgroundColor: "{colors.tone-16}", textColor: "{colors.primary}" }
+  bar-fourth: { backgroundColor: "{colors.tone-30}", textColor: "{colors.primary}" }
 omitted:
   - section: motion
     reason: "Nothing moves except the progress bar. State changes are instant."
 ---
 
-# Plante Variance
+# André Plante
 
 The tokens above are the exact values. `design/plante.css` puts them on startr.style. `design/standards-manual.html` shows them in use.
 
@@ -58,9 +62,9 @@ The tokens above are the exact values. `design/plante.css` puts them on startr.s
 
 The app takes measurements and says where their differences come from. It serves people with no statistics training and people who read the paper.
 
-The style is the International Typographic Style as science and public agencies used it in the 1970s: one typeface, a visible grid, two inks, and real diagrams in place of decoration. It suits this subject because it presents facts plainly and lets the reader judge.
+The style is named for Dr. André Plante, whose method the app shares. It draws on the Swiss typography of the 1950s and 60s, as public agencies adapted it for their standards manuals in the 1970s: clear sans-serif type, an underlying grid, and diagrams that carry facts. It is a present-day system for a small web app, not a reproduction. Dark mode, large buttons and the 8px unit are ours.
 
-**The central rule: red is earned.** Red means the page can name a main source. When the answer is "Too early to tell", the result has no red in it.
+**The central rule: red is earned.** In a result, red marks only the source the page names as the main one, and that source is always more than half. When the answer is "Too early to tell", the result has no red. The mark is the one place red always appears.
 
 ## Colors
 
@@ -72,45 +76,54 @@ Two inks on paper. Use the startr.style names in code, never the hex values.
 | `--background` (paper) | #FFFFFF | #111111 | Ground, and text on any solid fill |
 | `--red` (signal red) | #D52B1E | #FF5A47 | The named main source, and the mark |
 | `--text-bright` (soft ink) | #676767 | #DBDBDB | Notes and units, never body text |
-| `--tone:45` | #898989 | #717171 | Second source in a bar |
-| `--tone:16` | #D4D4D4 | #303030 | Third source in a bar |
+| `--tone:45` | #898989 | #717171 | First source in a bar |
+| `--tone:16` | #D4D4D4 | #303030 | Second source in a bar |
+| `--tone:30` | #AEAEAE | #4E4E4E | Fourth source in a bar |
 
 Only `--black`, `--white` and `--red` are set by hand, once per theme, in `design/plante.css`. startr.style derives the rest. To switch, set `data-theme` to `light` or `dark` on `<html>`, or on any one part of a page. Components need no dark rules of their own.
 
-Red is never a button, link, heading, error or background. A fourth source is paper with an ink outline. Every part of a bar also has a written name and percentage, so colour is never the only clue.
+**Bar colours go by position,** in the order the app lists its sources: tone 45, tone 16, paper, tone 30. If the page names a main source, that part turns red and the others keep their greys. No part is ever solid ink. Every part has a 1px ink outline, a written name and a percentage, so colour is never the only clue.
+
+**Red also has limits:**
+
+- It is never a button, link, heading, error or background.
+- Beside a red result, print "Red marks the main source, not a problem."
+- The picture of the data before a run has no red.
+- If the reader changes the numbers after a run, the old result loses its red.
 
 ## Typography
 
-Helvetica Neue, then Helvetica, then Arial. Nothing is downloaded. There are two weights, 400 and 700.
+Helvetica, then Helvetica Neue, then Arial. Android and Linux use their own close match. Nothing is downloaded. There are two weights, 400 and 700. Code samples are the one use of a monospaced face.
 
-- Set text flush left and ragged right, in sentence case, at most 62 characters wide.
-- Make contrast with size. Jump at least two steps between a heading and its text.
+- Set text flush left and ragged right, in sentence case, about 62 characters wide at most (52ch).
+- Make contrast with size. A heading is always bold and at least one step larger than its text.
 - Tighten letter spacing only from 28px up. Never space letters out.
 - Use tabular figures. Align number columns right.
 - Use italics only for titles of works and mathematical variables.
+- The title size is 32px on a phone and 40px from 768px.
 - The poster size is 44px on a phone, 72px from 768px and 104px from 1280px.
 
 ## Layout
 
 - The unit is 8px. Text sits on a 4px half-step.
-- A phone has 4 columns with 16px margins and gutters. From 1024px there are 12 columns with 24px gutters.
+- A phone has one column with 16px margins. From 1024px there are 12 columns with 24px gutters.
 - On wide screens the section number and title take columns 1 to 4. Content takes columns 5 to 12.
 - Leave columns empty when there is nothing to say. Do not centre a block to fill the space.
 - Write the phone layout first, then add `-md` and `-lg` props where the layout changes.
 
 ## Elevation & Depth
 
-There is none. No shadows, gradients, blur or tinted panels. A 4px rule opens a section and a 1px rule separates items inside it.
+There is none. No shadows, gradients, blur or tinted panels. A 4px rule opens a section and a 1px rule separates items inside it. A 1px frame is used only to show a screen or a palette in the manual.
 
 ## Shapes
 
-Corners are square. Shape carries meaning:
+Corners are square. In the dot chart and the share bar, shape carries meaning:
 
 - **A circle is one measurement.**
-- **A rectangle is a share of the total.**
-- **A narrow upright bar is an average.**
+- **A rectangle is a share of the total,** drawn exactly to size.
+- **A narrow upright bar is a middle value:** a group's average, or the best single answer.
 
-Do not use these shapes as decoration.
+Histograms are the exception. Their bars are counts.
 
 ## Voice & Content Strategy
 
@@ -126,17 +139,21 @@ Do not use these shapes as decoration.
 - **Button:** ink block, bold label set left, at least 48px high. One per step. Second actions are bold underlined text.
 - **Field:** 1px ink outline, with its label above.
 - **Choice:** a 1px top rule, which becomes 8px when chosen.
-- **Bar:** 72px high, with 2px between parts. Fill the main source with `--red` only when the page names one. Otherwise fill it with `--text-main`.
-- **Dot chart:** one row per group and one circle per measurement. Averages turn red under the same rule as the bar.
+- **Bar:** 72px high, with 2px between parts. Size each part with `--fx`, such as `--fx:98 1 0`, and never give a part a minimum width.
+- **Range:** goes under every bar, on a scale from 0 to 100% with a tick at half. It shows the source that the sentence names, with an upright bar at the best single answer. Name the source and print the level, such as "95% range for groups: 9% to 85%".
+- **"May make no real difference":** print the note under the range. That source keeps its grey.
+- **Dot chart:** one row per group and one circle per measurement. Stack equal measurements so none is hidden. Draw the average behind the circles. Averages turn red only in a one-way design where the groups are the named main source. In every other case they are ink.
+- **Histogram:** bars in tone 45, an ink line at the middle, and the range labelled below.
 - **Table:** a 4px rule on top, 1px rules between rows, no vertical lines, no stripes.
-- **Error:** white on ink, starting with what to fix.
+- **Error:** a 2px ink outline, bold text, starting with "Fix this:".
 - **Focus:** a 3px ink outline, 3px away.
 
 ## Do's and Don'ts
 
 - Do keep one dominant element on each screen.
 - Do number figures and refer to them by number.
-- Do test every page at 375px, in dark mode, in greyscale and in print.
+- Do test every page at 320px and 375px, in dark mode, in high-contrast mode, in greyscale and in print.
+- Do allow for names of up to 40 characters.
 - Don't write a hex value in a component. Use the colour names above.
 - Don't add a third colour, a second typeface or a third weight.
 - Don't add icons, textures, paper effects or fake ageing. The period shows in the structure.
